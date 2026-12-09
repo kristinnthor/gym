@@ -132,7 +132,7 @@ export async function verifyGoogleToken(token, clientId, nonce) {
     || claims.aud !== clientId || (claims.azp && claims.azp !== clientId) || claims.nonce !== nonce
     || !Number.isFinite(claims.exp) || claims.exp <= now || !Number.isFinite(claims.iat) || claims.iat > now + 60
     || claims.email_verified !== true || typeof claims.sub !== 'string' || !claims.sub || !cleanEmail(claims.email)) return null;
-  const response = await fetch('https://www.googleapis.com/oauth2/v3/certs', { redirect: 'error' });
+  const response = await fetch('https://www.googleapis.com/oauth2/v3/certs', { redirect: 'manual' });
   if (!response.ok) return null;
   const { keys } = await response.json();
   const jwk = keys?.find(key => key.kid === metadata.kid && key.kty === 'RSA');
@@ -157,7 +157,8 @@ async function completeGoogle(request, env, ownerHash) {
   if (!flow) return failed();
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
-    redirect: 'error',
+    // Reject redirects with the response status so older Workers never forward credentials.
+    redirect: 'manual',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type: 'authorization_code', code, client_id: env.GYM_GOOGLE_CLIENT_ID,
