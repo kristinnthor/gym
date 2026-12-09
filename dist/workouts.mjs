@@ -1,3 +1,5 @@
+export const bandRunLane = 'band-run-lane';
+
 export const gymEquipment = {
   dumbbells: 'Dumbbells',
   kettlebells: 'Kettlebells',
@@ -8,16 +10,24 @@ export const gymEquipment = {
   treadmill: 'Treadmill',
   rower: 'Rowing machine',
   skierg: 'SkiErg',
+  box: 'Sturdy plyo box',
+  'bench-rack': 'Barbell bench station',
+  'ab-wheel': 'Ab wheel',
+  rope: 'Jump rope',
+  'band-run-kit': 'Running belt and resistance band',
+  [bandRunLane]: 'Partner and clear 30 m lane',
 };
 
+export const defaultEquipment = ['dumbbells', 'kettlebells', 'trx', 'bench', 'mat', 'bike', 'treadmill', 'rower', 'skierg'];
 export const allEquipment = Object.keys(gymEquipment);
+export const intensityOptions = { easy: 'Easy', moderate: 'Moderate', challenging: 'Challenging' };
 
 export const exercises = {
   'goblet-squat': {
     name: 'Goblet squat', group: 'Squat', equipment: 'Dumbbell', art: ['strength', 0, 0],
     requires: [['dumbbells']],
     alt: 'The lifter holds a dumbbell at the chest with hips lowered and both feet flat.',
-    dose: '8–10 reps',
+    dose: '8–10 reps', reps: [6, 8, 10], load: 'total dumbbell weight',
     cues: [
       'Hold one light dumbbell against your chest. Stand with feet about shoulder-width apart.',
       'Lower between your hips. Let your knees track in the same direction as your toes.',
@@ -28,7 +38,7 @@ export const exercises = {
     name: 'Box squat', group: 'Squat', equipment: 'Stable bench', art: ['strength', 2, 1],
     requires: [['bench']],
     alt: 'The lifter lightly touches a bench behind them while keeping both feet on the floor.',
-    dose: '8–10 reps',
+    dose: '8–10 reps', reps: [6, 8, 10],
     cues: [
       'Stand in front of a stable bench. Start at a height you can comfortably stand from.',
       'Reach your hips back and lightly touch the bench. Keep your feet planted.',
@@ -39,7 +49,7 @@ export const exercises = {
     name: 'Kettlebell deadlift', group: 'Hinge', equipment: 'Kettlebell', art: ['strength', 1, 0],
     requires: [['kettlebells']],
     alt: 'The lifter hinges at the hips to grip a kettlebell between their feet.',
-    dose: '8–10 reps',
+    dose: '8–10 reps', reps: [6, 8, 10], load: 'total kettlebell weight',
     cues: [
       'Start with a light kettlebell between your feet. Soften your knees and reach your hips back.',
       'Grip the handle with both hands. Keep your back comfortably neutral.',
@@ -47,10 +57,10 @@ export const exercises = {
     ],
   },
   'glute-bridge': {
-    name: 'Glute bridge', group: 'Hinge', equipment: 'Floor space', art: ['bodyweight', 1, 0],
+    name: 'Glute bridge', aliases: ['Brú'], group: 'Hinge', equipment: 'Floor space', art: ['bodyweight', 1, 0],
     optionalMat: true,
     alt: 'The lifter lies with shoulders on the floor, knees bent and hips raised.',
-    dose: '8–10 reps',
+    dose: '8–10 reps', reps: [6, 8, 10],
     cues: [
       'Lie on your back with knees bent, feet flat and arms at your sides.',
       'Press through your feet and lift your hips until your torso and thighs roughly line up.',
@@ -61,7 +71,7 @@ export const exercises = {
     name: 'TRX row', group: 'Pull', equipment: 'Suspension straps', art: ['strength', 0, 1],
     requires: [['trx']],
     alt: 'The lifter leans back in a straight line with elbows bending to row on suspension straps.',
-    dose: '8–10 reps',
+    dose: '8–10 reps', reps: [6, 8, 10],
     cues: [
       'Check that the straps are securely anchored. Start with a small backward lean.',
       'Keep your body in a straight line. Pull your elbows toward your ribs.',
@@ -72,7 +82,7 @@ export const exercises = {
     name: 'Supported dumbbell row', group: 'Pull', equipment: 'Dumbbell + stable bench', art: ['strength', 1, 1],
     requires: [['dumbbells', 'bench']],
     alt: 'The lifter braces one hand on a bench and draws a dumbbell toward the opposite hip.',
-    dose: '6–8 reps per side',
+    dose: '6–8 reps per side', reps: [5, 6, 8], perSide: true, load: 'per dumbbell',
     cues: [
       'Brace one hand on a stable bench and leave both feet on the floor.',
       'Hinge forward with a quiet torso. Draw the dumbbell toward your hip.',
@@ -83,7 +93,7 @@ export const exercises = {
     name: 'Dumbbell floor press', group: 'Push', equipment: 'Dumbbells', art: ['strength', 2, 0],
     requires: [['dumbbells']],
     alt: 'The lifter lies on their back with bent knees and presses two dumbbells above the chest.',
-    dose: '8–10 reps',
+    dose: '8–10 reps', reps: [6, 8, 10], load: 'per dumbbell',
     cues: [
       'Lie on your back, knees bent and feet flat. Set light dumbbells over your chest.',
       'Lower until your upper arms gently touch the floor. Keep elbows slightly in from your sides.',
@@ -94,7 +104,7 @@ export const exercises = {
     name: 'Incline push-up', group: 'Push', equipment: 'Stable bench', art: ['bodyweight', 0, 0],
     requires: [['bench']],
     alt: 'The lifter keeps a straight line from shoulders to heels with both palms on a stable bench.',
-    dose: '6–10 reps',
+    dose: '6–10 reps', reps: [5, 7, 10],
     cues: [
       'Put both hands on a stable raised surface and walk your feet back.',
       'Keep your body long. Bend your elbows to lower your chest toward the surface.',
@@ -105,7 +115,7 @@ export const exercises = {
     name: 'Suitcase carry', group: 'Core', equipment: 'Dumbbell or kettlebell', art: ['bodyweight', 0, 1],
     requires: [['dumbbells'], ['kettlebells']],
     alt: 'The lifter stands tall and holds a single dumbbell down by one side.',
-    dose: '20–30 sec per side',
+    dose: '20–30 sec per side', seconds: [15, 20, 30], perSide: true, load: 'per weight',
     cues: [
       'Pick up a light weight in one hand. Clear a short walking lane.',
       'Walk with small, steady steps. Keep your shoulders level and your trunk upright.',
@@ -116,7 +126,7 @@ export const exercises = {
     name: 'Dead bug', group: 'Core', equipment: 'Floor space', art: ['bodyweight', 1, 1],
     optionalMat: true,
     alt: 'From a back-lying position, the lifter reaches one arm and the opposite leg away.',
-    dose: '5–8 reps per side',
+    dose: '5–8 reps per side', reps: [4, 6, 8], perSide: true,
     cues: [
       'Lie on your back, arms above shoulders and knees over hips.',
       'Slowly reach one arm and the opposite leg away. Keep your torso still.',
@@ -168,7 +178,7 @@ export const exercises = {
   'bodyweight-squat': {
     name: 'Bodyweight squat', group: 'Squat', equipment: 'Floor space', art: ['fallback', 0, 0],
     alt: 'The lifter bends at the hips and knees with both feet flat and arms reaching forward for balance.',
-    dose: '6–10 reps',
+    dose: '6–10 reps', reps: [5, 7, 10],
     cues: [
       'Stand with feet about shoulder-width apart. Reach your arms forward for balance.',
       'Bend at your hips and knees. Lower only as far as feels comfortable with your feet flat.',
@@ -178,7 +188,7 @@ export const exercises = {
   'wall-pushup': {
     name: 'Wall push-up', group: 'Push', equipment: 'Wall space', art: ['fallback', 1, 0],
     alt: 'The lifter leans against a wall with palms planted and elbows bent.',
-    dose: '6–10 reps',
+    dose: '6–10 reps', reps: [5, 7, 10],
     cues: [
       'Place both palms against a stable wall at about shoulder height.',
       'Step back a little, bend your elbows, and lower your chest toward the wall.',
@@ -189,7 +199,7 @@ export const exercises = {
     name: 'Prone W raise', group: 'Pull', equipment: 'Floor space', art: ['fallback', 0, 1],
     alt: 'From a face-down position, the lifter bends both arms into a W and raises the hands and elbows slightly.',
     optionalMat: true,
-    dose: '6–8 reps',
+    dose: '6–8 reps', reps: [5, 6, 8],
     cues: [
       'Lie face down on a comfortable surface. Bend your elbows so your arms resemble a W.',
       'Keep your neck relaxed and gently bring your shoulder blades together. Lift your arms a little.',
@@ -205,16 +215,89 @@ export const exercises = {
       'Slow down or pause as needed during the block.',
     ],
   },
+  'bulgarian-split-squat': {
+    name: 'Bulgarian split squat', aliases: ['Bulgarian squat'], group: 'Squat', equipment: 'Stable bench', art: ['addition', 0, 0],
+    requires: [['bench']], dose: '5–8 reps per side',
+    reps: [5, 6, 8], perSide: true, load: 'per dumbbell', loadGear: ['dumbbells'],
+    alt: 'The lifter bends the front knee with the front foot flat and the rear foot supported by a low bench.',
+    cues: [
+      'Set your rear foot on a low, stable bench and place your other foot well in front. Start with bodyweight and use a hand support if needed.',
+      'Bend your front knee and lower only as far as you can stay balanced. Keep the front foot flat and the knee tracking with your toes.',
+      'Push through the front foot to stand. Finish your reps before switching sides.',
+    ],
+  },
+  'farmers-carry': {
+    name: 'Farmer’s carry', aliases: ['Bóndaganga', 'Farmers carry'], group: 'Core', equipment: 'Two dumbbells or kettlebells', art: ['addition', 1, 0],
+    requires: [['dumbbells'], ['kettlebells']], dose: '20–30 sec carrying',
+    seconds: [15, 20, 30], load: 'per weight',
+    alt: 'The lifter walks with a dumbbell in each hand held alongside their hips.',
+    cues: [
+      'Clear a short walking lane and pick up two matching weights. Start with a load you can set down under control.',
+      'Walk upright with short, even steps and the weights hanging at your sides.',
+      'Set both weights down gently before your grip or posture gives out.',
+    ],
+  },
+  'barbell-bench-press': {
+    name: 'Barbell bench press', aliases: ['Bekkpressa', 'Weight lifting'], group: 'Push', equipment: 'Barbell bench station', art: ['addition', 0, 1],
+    requires: [['bench-rack']], dose: '6–8 reps', reps: [5, 6, 8], load: 'including bar',
+    alt: 'The lifter presses a barbell above their chest with feet planted and a rack around the bench.',
+    cues: [
+      'Use a spotter or set rack safeties before lifting. Start with a light training bar if a standard bar feels heavy.',
+      'Plant your feet and keep your upper back and hips on the bench. Grip the bar evenly with thumbs wrapped around it.',
+      'Lower the bar toward your mid-to-lower chest under control. Press up smoothly and re-rack before you tire.',
+    ],
+  },
+  'box-step-up': {
+    name: 'Box step-up', aliases: ['Uppstig á kassa', 'Uppstig'], group: 'Squat', equipment: 'Sturdy plyo box', art: ['addition', 1, 1],
+    requires: [['box']], dose: '5–8 reps per side', reps: [5, 6, 8], perSide: true, load: 'per dumbbell', loadGear: ['dumbbells'],
+    alt: 'The lifter rests the entire lead foot on a low box with their other foot on the floor.',
+    cues: [
+      'Choose a low, stable box on a flat floor. Place your entire lead foot on top.',
+      'Drive through the lead foot to stand on the box. Keep the knee tracking with your toes.',
+      'Step back down slowly and finish your reps on each side. Start with bodyweight.',
+    ],
+  },
+  'ab-wheel-rollout': {
+    name: 'Kneeling ab-wheel rollout', aliases: ['Rollout'], group: 'Core', equipment: 'Ab wheel', art: ['conditioning', 0, 0],
+    requires: [['ab-wheel']], dose: '4–6 reps', reps: [3, 5, 7],
+    alt: 'The lifter kneels and rolls an ab wheel forward while keeping their torso braced.',
+    cues: [
+      'Kneel on a padded surface with the wheel under your shoulders and both hands on the handles.',
+      'Brace your trunk and roll forward slowly. Start with a short reach and stop before your lower back arches.',
+      'Pull the wheel back toward your knees under control. Shorten the reach if you lose your brace.',
+    ],
+  },
+  'jump-rope': {
+    name: 'Jump rope', aliases: ['Sippuband', 'Skipping rope'], group: 'Cardio', equipment: 'Jump rope', art: ['conditioning', 1, 0],
+    requires: [['rope']], intervals: [10, 20, 30],
+    alt: 'The athlete keeps their elbows close and makes a low hop while turning the rope.',
+    cues: [
+      'Clear space around and above you. Hold the handles near your hips and turn the rope with your wrists.',
+      'Use small, soft hops and pause before your timing slips. Start by stepping over the rope if hopping feels too demanding.',
+      'Rest or walk gently between bouts. Use an easy walk for time left in the block.',
+    ],
+  },
+  'partner-band-run': {
+    name: 'Partner-resisted band run', aliases: ['Teygjuhlaup', 'Tegjuhlaup'], group: 'Cardio', equipment: 'Running belt, resistance band, partner and 30 m lane', art: ['conditioning', 0, 1],
+    requires: [['band-run-kit', bandRunLane]], distance: 30,
+    alt: 'The runner wears a waist belt with a resistance tether. Their partner stands behind them holding the tether.',
+    cues: [
+      'Use a waist belt and tether designed for resisted running. Check the connection and clear a straight 30 m lane with space to slow down.',
+      'The partner stays behind and moves with the runner to maintain light, even tension. Agree on a stop cue and never let go while the tether is stretched.',
+      'Build speed gradually over 30 m each round. Slow down together, release the tension and walk back to recover before repeating.',
+    ],
+  },
 };
 
 const options = {
   warmup: { moves: ['bike', 'treadmill', 'rower'], fallback: 'easy-march' },
-  squat: { moves: ['goblet-squat', 'box-squat'], fallback: 'bodyweight-squat' },
+  squat: { moves: ['goblet-squat', 'box-squat', 'bulgarian-split-squat', 'box-step-up'], fallback: 'bodyweight-squat' },
   hinge: { moves: ['kettlebell-deadlift', 'glute-bridge'] },
   pull: { moves: ['trx-row', 'dumbbell-row'], fallback: 'prone-w' },
-  push: { moves: ['floor-press', 'incline-pushup'], fallback: 'wall-pushup' },
-  core: { moves: ['suitcase-carry', 'dead-bug'] },
-  cardio: { moves: ['treadmill', 'bike', 'rower', 'skierg'], fallback: 'easy-march' },
+  push: { moves: ['floor-press', 'incline-pushup', 'barbell-bench-press'], fallback: 'wall-pushup' },
+  core: { moves: ['suitcase-carry', 'dead-bug', 'farmers-carry', 'ab-wheel-rollout'] },
+  cardio: { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope'], fallback: 'easy-march' },
+  'circuit-cardio': { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope', 'partner-band-run'], fallback: 'easy-march' },
   cooldown: { moves: ['bike', 'treadmill'], fallback: 'easy-march' },
 };
 
@@ -241,7 +324,7 @@ export const sessionTypes = {
   circuit: {
     label: 'CrossFit-style circuit',
     hint: 'Two rounds of simple strength stations and conversational cardio. Take the rest you need.',
-    sections: [warmup, { id: 'circuit', name: 'Circuit', keys: ['squat', 'hinge', 'pull', 'push', 'cardio'], rounds: 2 }, cooldown],
+    sections: [warmup, { id: 'circuit', name: 'Circuit', keys: ['squat', 'hinge', 'pull', 'push', 'circuit-cardio'], rounds: 2 }, cooldown],
   },
 };
 
@@ -284,7 +367,7 @@ export function fitMovesToEquipment(ids, available, type = 'balanced') {
   return ids.map((id, index) => canUse(id, available) ? id : choicesFor(slots[index], available)[0]);
 }
 
-export function shuffleMoves(previous, available = allEquipment, type = 'balanced', random = Math.random) {
+export function shuffleMoves(previous, available = defaultEquipment, type = 'balanced', random = Math.random) {
   const slots = slotOptions(type);
   const choices = slots.map(slot => choicesFor(slot, available));
   const ids = [];
@@ -314,7 +397,7 @@ export function canSwap(id, index, available, type = 'balanced') {
   return alternatives(id, index, available, type).length > 0;
 }
 
-export function swapMove(ids, index, available = allEquipment, type = 'balanced', random = Math.random) {
+export function swapMove(ids, index, available = defaultEquipment, type = 'balanced', random = Math.random) {
   const choices = alternatives(ids[index], index, available, type);
   return ids.map((id, slot) => slot === index && choices.length ? pick(choices, random) : id);
 }
@@ -329,16 +412,35 @@ function equipmentLabel(id, available) {
   return move.equipment;
 }
 
-function describeBlock(move, section, effort) {
-  if (move.dose) {
-    if (section === 'circuit') return `1 set · ${move.dose}`;
-    return `${effort === 'easy' ? '1–2' : '2–3'} sets · ${move.dose}`;
-  }
-  const steadyCardio = ['cardio', 'circuit'].includes(section) && effort === 'steady';
-  return steadyCardio ? 'Comfortable, steady pace' : 'Easy pace';
+export function canSetLoad(move, available) {
+  return Boolean(move.load && (!available || !move.loadGear || move.loadGear.every(gear => available.includes(gear))));
 }
 
-export function buildWorkout(ids, duration, effort, available = allEquipment, type = 'balanced') {
+export function describeBlock(move, section, effort, settings = {}, available) {
+  if (section === 'warmup' || section === 'cooldown') return 'Easy pace';
+  const level = Object.keys(intensityOptions).indexOf(settings.intensity);
+  const inherited = effort === 'steady' ? 1 : 0;
+  const targetLevel = level < 0 ? inherited : level;
+
+  if (move.distance) {
+    const pace = ['easy build-up', 'controlled run', 'brisk, controlled run'][targetLevel];
+    return `${move.distance} m per round · ${pace} · walk back to recover`;
+  }
+  if (move.intervals) {
+    return `2 × ${move.intervals[targetLevel]} sec · rest 45–60 sec between bouts`;
+  }
+  if (move.dose) {
+    const unit = move.reps ? 'reps' : 'sec';
+    const target = (move.reps || move.seconds)[level];
+    const dose = target !== undefined ? `${target} ${unit}${move.perSide ? ' per side' : ''}` : move.dose;
+    const sets = section === 'circuit' ? '1 set' : effort === 'easy' ? '1–2 sets' : '2–3 sets';
+    const load = canSetLoad(move, available) && settings.weight > 0 ? ` · ${settings.weight} kg ${move.load}` : '';
+    return `${sets} · ${dose}${load}`;
+  }
+  return ['Easy pace', 'Comfortable, steady pace', 'Brisk, controlled pace'][targetLevel];
+}
+
+export function buildWorkout(ids, duration, effort, available = defaultEquipment, type = 'balanced', settings = {}) {
   const timing = blockTimes[duration];
   const mainMinutes = duration - timing.warmup - timing.cooldown;
   const steps = [];
@@ -362,7 +464,7 @@ export function buildWorkout(ids, duration, effort, available = allEquipment, ty
           phaseLabel: rounds > 1 ? `Round ${round + 1}` : name,
           equipment: equipmentLabel(moveId, available),
           minutes: base + Number(round * keys.length + index < extra),
-          prescription: describeBlock(move, id, effort),
+          prescription: describeBlock(move, id, effort, settings[moveId], available),
         });
       }
     }

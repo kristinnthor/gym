@@ -1,4 +1,4 @@
-import { cleanEmail, googleEnabled, googlePrincipal, googleRequired, googleRoutes, identityHash, manageGoogleSharing, ownerProfile, signInPage } from './google-auth.mjs';
+import { cleanEmail, googleEnabled, googlePrincipal, googleRequired, googleRoutes, homePage, identityHash, isSiteOrigin, manageGoogleSharing, ownerProfile } from './google-auth.mjs';
 
 const readFields = `
   workout_id AS id, started_at AS startedAt, completed_at AS completedAt,
@@ -7,7 +7,6 @@ const readFields = `
 const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
 const idPattern = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
-const knownOrigins = new Set(['https://gym.kristinn.eu', 'https://gym-shuffle.kiddithor.chatgpt.site']);
 
 function json(value, status = 200) {
   return Response.json(value, { status, headers: { 'cache-control': 'no-store' } });
@@ -58,8 +57,7 @@ async function browseWorkouts(request, env, principal, ownerHash, workoutTypes, 
     return json({ version: 1, account, viewer, workouts: decodeRows(result) });
   }
   if (request.method !== 'POST') return json({ error: 'Method unavailable.' }, 405);
-  const origin = request.headers.get('origin');
-  if (origin !== new URL(request.url).origin && !knownOrigins.has(origin)) return json({ error: 'Origin unavailable.' }, 403);
+  if (!isSiteOrigin(request)) return json({ error: 'Origin unavailable.' }, 403);
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return json({ error: 'Expected JSON.' }, 415);
   }
@@ -126,6 +124,7 @@ export function gymShuffleWorker(assets, exerciseIds, sessionTypes) {
       const protectedPath = ['/api/workouts', '/api/check-in', '/sharing', '/privacy'].includes(url.pathname)
         || url.pathname.startsWith('/auth/');
       const requireGoogle = googleRequired(env);
+      if (url.pathname === '/assets/hero.jpg') return serveAsset(request, url, assets);
       if (!requireGoogle && !protectedPath) return serveAsset(request, url, assets);
       if (!ownerEmail || !env.DB) return json({ error: 'Gym Shuffle is temporarily unavailable.' }, 503);
       try {
@@ -145,7 +144,7 @@ export function gymShuffleWorker(assets, exerciseIds, sessionTypes) {
           return await browseWorkouts(request, env, principal, ownerHash, types, exercises);
         }
         if (!principal && requireGoogle) {
-          if (url.pathname === '/' || url.pathname === '/index.html') return signInPage();
+          if (url.pathname === '/' || url.pathname === '/index.html') return homePage();
           return new Response('Sign-in required', { status: 401 });
         }
         return serveAsset(request, url, assets);

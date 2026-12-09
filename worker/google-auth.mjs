@@ -1,4 +1,5 @@
 const origin = 'https://gym.kristinn.eu';
+const siteOrigins = new Set([origin, 'https://gym-shuffle.kiddithor.chatgpt.site']);
 const callback = `${origin}/auth/google/callback`;
 const flowCookie = '__Host-gym-flow';
 const sessionCookie = '__Host-gym-session';
@@ -56,20 +57,25 @@ function escape(value) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 }
 
-function page(title, content, status = 200) {
+function page(title, content, status = 200, { home = false, form = false } = {}) {
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${title} · Gym Shuffle</title><style>
+  <title>${home ? title : `${title} · Gym Shuffle`}</title><style>
   :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:clamp(1rem,6vw,3.5rem);background:#f5f5ef;color:#191b17;font:16px/1.5 system-ui,sans-serif}
   main{max-width:620px;margin:8vh auto 0;padding:clamp(1.1rem,5vw,2rem);background:#fff;border:1px solid #dedfd6;border-radius:1rem}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1;margin:.65rem 0;letter-spacing:-.05em}
   .brand{font-weight:800;color:#364421}.button,button{display:inline-flex;align-items:center;min-height:44px;padding:.6rem .8rem;border-radius:.55rem;background:#d8f66d;border:1px solid #bfd665;color:#19200e;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}
   input{font:inherit;min-height:44px;border:1px solid #a6ad99;border-radius:.5rem;padding:.5rem;margin:.3rem 0;width:100%}a{color:#344622}li{margin:.4rem 0}.row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;justify-content:space-between}.row form{margin:0}.row button{background:#f5f5ef;border-color:#dedfd6;font-size:.9rem}
-  </style><main><div class="brand">Gym Shuffle</div><h1>${title}</h1>${content}</main></html>`;
+  :focus-visible{outline:3px solid #92a664;outline-offset:4px}
+  .home{max-width:820px;margin-top:clamp(1rem,7vh,5rem);padding:clamp(1.5rem,6vw,4rem);border:none;color:#f9faf2;background:linear-gradient(90deg,#171a16 10%,#171a16f5 42%,#171a1650),#171a16 url('/assets/hero.jpg') right center/auto 115% no-repeat}
+  .home h1{max-width:12ch;font-size:clamp(2.75rem,7vw,5rem);margin:0 0 .6rem}
+  .home p{max-width:36ch;margin:.75rem 0;color:#e6e8dd}.home .button{margin:.6rem 0}.home a:not(.button){color:inherit;text-underline-offset:.17em}
+  .home .home-links{margin-top:.7rem;font-size:.875rem}
+  </style><main${home ? ' class="home"' : ''}>${home ? '' : '<div class="brand">Gym Shuffle</div>'}<h1>${title}</h1>${content}</main></html>`;
   return new Response(html, { status, headers: {
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
-    'referrer-policy': 'no-referrer',
+    'referrer-policy': form ? 'same-origin' : 'no-referrer',
     'x-content-type-options': 'nosniff',
-    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   } });
 }
 
@@ -81,12 +87,23 @@ export function googleRequired(env) {
   return googleEnabled(env) && env.GYM_GOOGLE_REQUIRED === '1';
 }
 
+export function isSiteOrigin(request) {
+  const requestOrigin = request.headers.get('origin');
+  return requestOrigin === new URL(request.url).origin || siteOrigins.has(requestOrigin);
+}
+
+export function homePage() {
+  return page('Gym Shuffle', `<p>Build a 40–60 minute gym session from the equipment you have. Follow illustrated guides and save your workouts.</p>
+    <a class="button" href="/auth/google">Sign in with Google</a>
+    <p class="home-links">Use your invited Google account. <a href="/privacy">Privacy</a></p>`, 200, { home: true });
+}
+
 export function signInPage(message = 'Use the Google account invited to Gym Shuffle.', status = 200) {
   return page('Sign in', `<p>${escape(message)}</p><p><a class="button" href="/auth/google">Continue with Google</a></p><p><a href="/privacy">Privacy</a></p>`, status);
 }
 
 export function privacyPage() {
-  return page('Privacy', '<p>Gym Shuffle uses your Google account identifier and verified email to sign you in and check whether you have access. The app does not request access to your Google Health, Gmail, or Drive data.</p><p>Finished workouts sync to your account. Each account can view its own training history. Exercise stars and pending offline workouts are saved in your browser. The owner’s Sunday check-in reads the owner’s finished workouts only.</p><p>Ask the person who shared Gym Shuffle with you to remove your access or your workout data.</p><p><a href="/">Gym Shuffle</a></p>');
+  return page('Privacy', '<p>Gym Shuffle uses your Google account identifier and verified email to sign you in and check whether you have access. The app does not request access to your Google Health, Gmail, or Drive data.</p><p>Finished workouts sync to your account. Each account can view its own training history. Exercise stars, intensity settings and pending offline workouts are saved in your browser. The owner’s Sunday check-in reads the owner’s finished workouts only.</p><p>Ask the person who shared Gym Shuffle with you to remove your access or your workout data.</p><p><a href="/">Gym Shuffle</a></p>');
 }
 
 export async function googlePrincipal(request, env, ownerHash) {
@@ -222,7 +239,9 @@ export async function googleRoutes(request, env, ownerHash) {
 export async function manageGoogleSharing(request, env, principal) {
   if (!principal?.isOwner || !googleEnabled(env)) return new Response('Not found', { status: 404 });
   if (request.method === 'POST') {
-    if (request.headers.get('origin') !== origin) return new Response('Invalid origin', { status: 403 });
+    if (!isSiteOrigin(request)) {
+      return page('Share access', '<p>Open the sharing page in Gym Shuffle and try again.</p><p><a href="/sharing">Return to sharing</a></p>', 403);
+    }
     const form = await request.formData();
     const email = cleanEmail(form.get('email'));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
@@ -246,7 +265,7 @@ export async function manageGoogleSharing(request, env, principal) {
   const { results } = await env.DB.prepare('SELECT email FROM gym_google_invites ORDER BY email LIMIT 100').all();
   const list = results.map(({ email }) => `<li class="row"><span>${escape(email)}</span><form method="post"><input type="hidden" name="email" value="${escape(email)}"><button name="action" value="remove">Remove access</button></form></li>`).join('');
   return page('Share access', `<p>Add the Google account email of someone you want to invite, then send them the link yourself.</p>
-    <form method="post"><label for="email">Google account email</label><input id="email" name="email" type="email" maxlength="254" required><button name="action" value="add">Allow access</button></form>
+    <form method="post" action="/sharing"><label for="email">Google account email</label><input id="email" name="email" type="email" maxlength="254" required><button name="action" value="add">Allow access</button></form>
     ${list ? `<ul>${list}</ul>` : '<p>No guests added yet.</p>'}
-    <p><a href="/">Back to Gym Shuffle</a> · <a href="/privacy">Privacy</a></p>`);
+    <p><a href="/">Back to Gym Shuffle</a> · <a href="/privacy">Privacy</a></p>`, 200, { form: true });
 }

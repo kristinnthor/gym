@@ -9,8 +9,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=5">
-  <script type="module" src="./app.mjs?v=5"></script>
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <script type="module" src="./app.mjs?v=6"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,6 +37,7 @@
           <h1>Your next<br>workout<span>.</span></h1>
           <p>Pick your time. Get a balanced session with a visual guide for every move.</p>
           <button class="primary-button shuffle-button" id="shuffle" type="button"><span class="shuffle-icon" aria-hidden="true">⤨</span> Shuffle workout</button>
+          <a class="hero-sign-in" id="direct-google" href="/auth/google" hidden>Sign in with Google</a>
         </div>
       </div>
 
@@ -92,7 +93,7 @@
     <section id="library-view" class="library-view" hidden aria-labelledby="library-title">
       <div class="library-head">
         <h1 id="library-title" tabindex="-1">Exercise library<span>.</span></h1>
-        <p>Find a move and open its visual guide for setup and form cues.</p>
+        <p>Open an exercise for form cues and to set its intensity.</p>
       </div>
       <div class="library-controls">
         <label class="search-field" for="exercise-search"><span>Find an exercise</span><input id="exercise-search" type="search" placeholder="Search by exercise or equipment"></label>
@@ -112,7 +113,6 @@
       <p class="empty-state" id="empty-history" hidden>Finished workouts will appear here.</p>
       <div class="history-account" id="history-account">
         <a id="share-access" href="/sharing" hidden>Share access</a>
-        <a id="direct-google" href="/auth/google" hidden>Sign in with Google</a>
         <form id="google-sign-out" method="post" action="/auth/sign-out" hidden><button class="text-button" type="submit">Sign out</button></form>
         <a href="/privacy">Privacy</a>
       </div>
@@ -166,14 +166,14 @@
     <div class="dialog-shell">
       <button class="icon-button close-button" type="button" data-close aria-label="Cancel equipment changes">×</button>
       <h2 id="equipment-title" tabindex="-1">What’s free?</h2>
-      <p class="equipment-help" id="equipment-help">Check the gear you can use today. If a station is busy, Gym Shuffle can use a bodyweight move.</p>
+      <p class="equipment-help" id="equipment-help">Check what you can use today. For band runs, check that a partner and a clear lane are available, too.</p>
       <fieldset class="equipment-field">
         <legend>Equipment available</legend>
         <div class="equipment-grid" id="equipment-options"></div>
       </fieldset>
       <div class="equipment-actions">
         <div>
-          <button class="text-button" id="select-all-equipment" type="button">Select all</button>
+          <button class="text-button" id="select-all-equipment" type="button">Select all gear</button>
           <button class="text-button" id="clear-equipment" type="button">Clear all</button>
         </div>
         <button class="dark-button" id="save-equipment" type="button">Save equipment</button>

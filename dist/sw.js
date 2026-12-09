@@ -1,9 +1,9 @@
-import { historySyncTag, syncWorkouts } from './history.mjs?v=5';
+import { historySyncTag, syncWorkouts } from './history.mjs?v=6';
 
 const cachePrefix = 'gym-shuffle-';
-const cacheName = `${cachePrefix}v5`;
+const cacheName = `${cachePrefix}v6`;
 const assets = [
-  './index.html', './styles.css?v=5', './app.mjs?v=5', './workouts.mjs?v=5', './history.mjs?v=5', './manifest.webmanifest',
+  './index.html', './styles.css?v=6', './app.mjs?v=6', './workouts.mjs?v=6', './history.mjs?v=6', './manifest.webmanifest',
   './assets/hero.jpg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/dm-sans.woff2', './assets/barlow-condensed.woff2',
   './assets/strength-0-0.jpg', './assets/strength-1-0.jpg', './assets/strength-2-0.jpg',
@@ -12,6 +12,8 @@ const assets = [
   './assets/bodyweight-0-1.jpg', './assets/bodyweight-1-1.jpg',
   './assets/cardio-0-0.jpg', './assets/cardio-1-0.jpg', './assets/cardio-0-1.jpg', './assets/cardio-1-1.jpg',
   './assets/fallback-0-0.jpg', './assets/fallback-1-0.jpg', './assets/fallback-0-1.jpg', './assets/fallback-1-1.jpg',
+  './assets/addition-0-0.jpg', './assets/addition-1-0.jpg', './assets/addition-0-1.jpg', './assets/addition-1-1.jpg',
+  './assets/conditioning-0-0.jpg', './assets/conditioning-1-0.jpg', './assets/conditioning-0-1.jpg',
 ];
 const home = new URL('./index.html', self.location).href;
 const assetURLs = new Set(assets.map(path => new URL(path, self.location).href));

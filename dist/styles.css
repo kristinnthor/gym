@@ -69,6 +69,7 @@ nav a:hover, nav a[aria-current="page"] { background: var(--soft); color: var(--
 .hero h1, .library-head h1 { margin: .65rem 0 .9rem; font-family: var(--display); font-size: clamp(4.25rem, 8.2vw, 8.4rem); font-weight: 800; line-height: .79; letter-spacing: -.025em; text-transform: uppercase; }
 .hero h1 span { color: var(--lime); }
 .hero-copy p { max-width: 26ch; color: #dddeda; font-size: clamp(1rem, 1.6vw, 1.125rem); line-height: 1.45; }
+.hero-sign-in { display: flex; width: fit-content; min-height: 44px; align-items: center; margin-top: .5rem; font-weight: 750; text-underline-offset: .15em; }
 .primary-button, .dark-button { border: 0; border-radius: .67rem; min-height: 49px; padding: .75rem 1rem; display: inline-flex; align-items: center; justify-content: center; gap: .65rem; font-weight: 800; font-size: .9375rem; }
 .primary-button { background: var(--lime); color: #19200e; }
 .primary-button:hover { background: #e4ff91; }
@@ -186,6 +187,14 @@ dialog::backdrop { background: #11140fb8; }
 .close-button { position: absolute; z-index: 1; right: .75rem; top: .75rem; width: 44px; background: var(--paper); font-size: 1.45rem; line-height: 1; }
 .detail-art { width: 100%; aspect-ratio: 3 / 2; margin: .9rem 0; border-radius: .65rem; }
 .detail-meta { margin-top: .4rem; font-size: .9rem; font-weight: 650; }
+.exercise-alias { font-size: .875rem; }
+.exercise-targets { border: 1px solid var(--line); border-radius: .65rem; margin: .85rem 0 0; padding: .65rem .75rem .75rem; background: #f6f7ef; }
+.exercise-targets legend { padding: 0 .25rem; }
+.target-fields { display: flex; gap: .5rem .75rem; flex-wrap: wrap; }
+.target-fields label { flex: 1 1 9rem; display: grid; gap: .24rem; font-size: .875rem; font-weight: 700; }
+.target-fields small { color: var(--muted); font-size: .75rem; font-weight: 500; }
+.target-fields :is(select, input) { min-height: 44px; width: 100%; min-width: 0; border: 1px solid #a6ad99; border-radius: .5rem; padding: .4rem .55rem; background: var(--paper); color: var(--ink); font-size: 1rem; }
+.dialog-shell .target-prescription { margin: .5rem 0 0; color: var(--ink); font-size: .875rem; font-weight: 750; }
 .form-cues { padding-inline-start: 1.5rem; margin: .7rem 0 .5rem; }
 .form-cues li { padding-left: .15rem; margin: .25rem 0; }
 .form-cues li::marker { color: #50622d; font-weight: 750; }

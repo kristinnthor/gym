@@ -1,8 +1,9 @@
 import {
-  allEquipment, buildWorkout, canSwap, exercises, fitMovesToEquipment, gymEquipment,
-  initialMoves, sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=5';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=5';
+  allEquipment, bandRunLane, buildWorkout, canSetLoad, canSwap, defaultEquipment, describeBlock,
+  exercises, fitMovesToEquipment, gymEquipment, initialMoves, intensityOptions,
+  sessionTypes, shuffleMoves, swapMove, validMoves,
+} from './workouts.mjs?v=6';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=6';
 
 const $ = selector => document.querySelector(selector);
 const key = 'gym-shuffle-workout-v1';
@@ -20,7 +21,10 @@ let libraryFilter = 'All';
 let historyRefresh;
 let finishingWorkout = false;
 
-const defaultState = { duration: 40, effort: 'easy', type: 'balanced', ids: initialMoves(), equipment: allEquipment, session: null };
+const defaultState = {
+  duration: 40, effort: 'easy', type: 'balanced', ids: initialMoves(), equipment: defaultEquipment,
+  moveSettings: {}, session: null,
+};
 const state = restore();
 const starred = restoreStars();
 const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Atlantic/Reykjavik' });
@@ -33,7 +37,13 @@ function restore() {
     if (!validMoves(saved.ids, saved.type)) return defaultState;
     saved.equipment = Array.isArray(saved.equipment)
       ? allEquipment.filter(id => saved.equipment.includes(id))
-      : allEquipment;
+      : defaultEquipment;
+    saved.moveSettings = Object.fromEntries(Object.entries(saved.moveSettings || {})
+      .filter(([id, value]) => Object.hasOwn(exercises, id) && value && typeof value === 'object')
+      .map(([id, value]) => [id, {
+        intensity: Object.hasOwn(intensityOptions, value.intensity) ? value.intensity : '',
+        weight: Number.isFinite(value.weight) && value.weight > 0 ? value.weight : null,
+      }]));
     saved.ids = fitMovesToEquipment(saved.ids, saved.equipment, saved.type);
     const session = saved.session;
     const workout = buildWorkout(saved.ids, saved.duration, saved.effort, saved.equipment, saved.type);
@@ -70,7 +80,7 @@ function persist() {
 }
 
 function currentWorkout() {
-  return buildWorkout(state.ids, state.duration, state.effort, state.equipment, state.type);
+  return buildWorkout(state.ids, state.duration, state.effort, state.equipment, state.type, state.moveSettings);
 }
 
 function announce(message) {
@@ -91,6 +101,10 @@ function starButton(id, detailed = false) {
   return `<button class="star-button${detailed ? ' detail-star' : ''}" type="button" data-star="${id}"
     aria-pressed="${selected}" aria-label="Star ${exercises[id].name}"><span aria-hidden="true">${selected ? '★' : '☆'}</span>
     ${detailed ? `<span>${selected ? 'Starred' : 'Star exercise'}</span>` : ''}</button>`;
+}
+
+function blockLabel(item) {
+  return `${item.equipment} · ${item.minutes} min · ${item.prescription}`;
 }
 
 function renderWorkout() {
@@ -114,7 +128,7 @@ function renderWorkout() {
       return `<div class="move-row">
         <button class="move-open" type="button" data-exercise="${item.id}" data-step="${index}" aria-label="View guide for ${move.name}">
           ${art(move, { decorative: true })}
-          <span class="move-copy"><strong class="move-title">${move.name}</strong><span class="move-meta">${item.equipment} · ${item.minutes} min · ${item.prescription}</span></span>
+          <span class="move-copy"><strong class="move-title">${move.name}</strong><span class="move-meta">${blockLabel(item)}</span></span>
         </button>
         <button class="swap-button" type="button" data-swap="${index}" aria-label="Swap ${move.name}" ${state.session || !canSwap(item.id, item.slot, state.equipment, state.type) ? 'disabled' : ''}><span aria-hidden="true">↻</span> Swap</button>
       </div>`;
@@ -143,9 +157,29 @@ function updateWorkout(message) {
   if (message) announce(message);
 }
 
-function detail(move, { item, id, titleId = 'exercise-name', session = false } = {}) {
+function exerciseTargets(move, id, item, step) {
+  const settings = state.moveSettings[id] || {};
+  const options = Object.entries(intensityOptions).map(([value, label]) =>
+    `<option value="${value}" ${settings.intensity === value ? 'selected' : ''}>${label}</option>`).join('');
+  const load = canSetLoad(move, item ? state.equipment : undefined)
+    ? `<label><span>Weight (kg) <small>${move.load}</small></span>
+        <input data-weight type="number" inputmode="decimal" min="0" step="any" value="${settings.weight || ''}" placeholder="Optional">
+       </label>`
+    : '';
+  const prescription = item?.prescription || describeBlock(move, 'library', state.effort, settings);
+  return `<fieldset class="exercise-targets" data-targets="${id}" ${item ? `data-target-step="${step}"` : ''}>
+    <legend>Exercise targets</legend>
+    <div class="target-fields">
+      <label><span>Intensity</span><select data-intensity><option value="">Use session effort</option>${options}</select></label>
+      ${load}
+    </div>
+    <p class="target-prescription" data-target-prescription aria-live="polite">${prescription}</p>
+  </fieldset>`;
+}
+
+function detail(move, { item, id, step, titleId = 'exercise-name', session = false } = {}) {
   const equipment = item
-    ? `${item.equipment} · ${item.minutes} min · ${item.prescription}`
+    ? `${item.equipment} · ${item.minutes} min`
     : `${move.equipment} · ${move.group}`;
   const techniqueSource = move.link
     ? `<a class="technique-link" href="${move.link}" target="_blank" rel="noopener noreferrer">Concept2 technique guide (online)</a>`
@@ -155,22 +189,29 @@ function detail(move, { item, id, titleId = 'exercise-name', session = false } =
   if (item?.section === 'warmup') tip = 'Start gently and let your breathing rise gradually.';
   if (item?.section === 'cooldown') tip = 'Ease the pace down until your breathing settles.';
   if (item?.section === 'circuit') tip = 'Use a comfortable pace. Rest for the remainder of the block as needed.';
+  const adjustable = !['warmup', 'cooldown'].includes(item?.section);
   return `<h2 id="${titleId}" tabindex="-1">${move.name}</h2>
     <p class="detail-meta">${equipment}</p>
-    ${id ? starButton(id, true) : ''}
+    ${move.aliases ? `<p class="exercise-alias">${move.aliases[0]}</p>` : ''}
+    ${session ? '' : starButton(id, true)}
+    ${adjustable ? exerciseTargets(move, id, item, step) : `<p class="block-tip">${item.prescription}</p>`}
     ${art(move, { large: true })}
     <ol class="form-cues">${move.cues.map(cue => `<li>${cue}</li>`).join('')}</ol>
     ${tip ? `<p class="block-tip">${tip}</p>` : ''}
     ${session ? '' : techniqueSource}`;
 }
 
+function searchable(value) {
+  return value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[’']/g, '');
+}
+
 function renderLibrary() {
-  const term = $('#exercise-search').value.trim().toLowerCase();
+  const term = searchable($('#exercise-search').value.trim());
   const matches = Object.entries(exercises).filter(([id, move]) => {
     const category = move.group === 'Cardio' ? 'Cardio' : 'Strength';
     const matchesFilter = libraryFilter === 'All' || libraryFilter === category || (libraryFilter === 'Starred' && starred.has(id));
     return matchesFilter
-      && `${move.name} ${move.group} ${move.equipment}`.toLowerCase().includes(term);
+      && searchable([move.name, move.group, move.equipment, ...(move.aliases || [])].join(' ')).includes(term);
   });
   $('#exercise-library').innerHTML = matches.map(([id, move]) => `
     <div class="library-tile">
@@ -317,7 +358,7 @@ function renderSession() {
   $('#session-progress').innerHTML = `
     <p class="session-progress-label">${item.phaseLabel} · Block ${index + 1} of ${workout.length}</p>
     <progress max="${workout.length}" value="${index + 1}" aria-label="Workout progress"></progress>`;
-  $('#session-move').innerHTML = detail(item.move, { item, titleId: 'session-title', session: true });
+  $('#session-move').innerHTML = detail(item.move, { id: item.id, item, step: index, titleId: 'session-title', session: true });
   $('#previous-step').disabled = index === 0;
   $('#next-step').textContent = index + 1 === workout.length ? 'Finish workout' : 'Next move';
   renderTime();
@@ -408,7 +449,9 @@ $('#edit-equipment').addEventListener('click', () => {
   $('#equipment-title').focus({ preventScroll: true });
 });
 
-$('#select-all-equipment').addEventListener('click', () => equipmentInputs.forEach(input => { input.checked = true; }));
+$('#select-all-equipment').addEventListener('click', () => equipmentInputs.forEach(input => {
+  if (input.value !== bandRunLane) input.checked = true;
+}));
 $('#clear-equipment').addEventListener('click', () => equipmentInputs.forEach(input => { input.checked = false; }));
 $('#save-equipment').addEventListener('click', () => {
   state.equipment = [...equipmentInputs].filter(input => input.checked).map(input => input.value);
@@ -420,9 +463,10 @@ $('#save-equipment').addEventListener('click', () => {
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-exercise]');
   if (button) {
-    const item = 'step' in button.dataset ? currentWorkout()[Number(button.dataset.step)] : null;
+    const step = 'step' in button.dataset ? Number(button.dataset.step) : undefined;
+    const item = currentWorkout()[step];
     const id = button.dataset.exercise;
-    $('#exercise-detail').innerHTML = detail(exercises[id], { item, id });
+    $('#exercise-detail').innerHTML = detail(exercises[id], { item, id, step });
     exerciseDialog.showModal();
     $('#exercise-name').focus({ preventScroll: true });
   }
@@ -430,6 +474,27 @@ document.addEventListener('click', event => {
   if (star) toggleStar(star.dataset.star, exerciseDialog.open);
   const close = event.target.closest('[data-close]');
   if (close) close.closest('dialog').close();
+});
+
+document.addEventListener('input', event => {
+  const input = event.target.closest('[data-intensity], [data-weight]');
+  if (!input || !input.validity.valid) return;
+  const targets = input.closest('[data-targets]');
+  const id = targets.dataset.targets;
+  const settings = state.moveSettings[id] ??= { intensity: '', weight: null };
+  if (input.hasAttribute('data-intensity')) {
+    settings.intensity = input.value;
+  } else {
+    settings.weight = input.valueAsNumber > 0 ? input.valueAsNumber : null;
+  }
+  persist();
+  const workout = currentWorkout();
+  const prescription = workout[Number(targets.dataset.targetStep)]?.prescription
+    || describeBlock(exercises[id], 'library', state.effort, settings);
+  targets.querySelector('[data-target-prescription]').textContent = prescription;
+  for (const row of $('#plan').querySelectorAll(`[data-exercise="${id}"]`)) {
+    row.querySelector('.move-meta').textContent = blockLabel(workout[Number(row.dataset.step)]);
+  }
 });
 
 $('#start-workout').addEventListener('click', () => {
@@ -527,7 +592,7 @@ refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v5' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v6' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';
