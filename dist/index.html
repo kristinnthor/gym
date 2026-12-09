@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5ef">
+  <meta name="description" content="Shuffle a gym session and follow illustrated exercise guides, even offline.">
+  <title>Gym Shuffle</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner frame">
+      <a class="brand" href="#workout" aria-label="Gym Shuffle home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>Gym <strong>Shuffle</strong></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#workout" data-tab="workout">Workout</a>
+        <a href="#library" data-tab="library">Exercise library</a>
+      </nav>
+      <button class="install-button" id="install" type="button"><span class="install-icon" aria-hidden="true">↓</span> <span>Install app</span></button>
+    </div>
+  </header>
+
+  <main class="frame" id="main">
+    <section class="workout-view" id="workout-view" aria-label="Workout planner">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="hero-kicker"><span aria-hidden="true"></span> Full-body gym sessions</span>
+          <h1>Your next<br>workout<span>.</span></h1>
+          <p>Pick your time. Get a balanced session with a visual guide for every move.</p>
+          <button class="primary-button shuffle-button" id="shuffle" type="button"><span class="shuffle-icon" aria-hidden="true">⤨</span> Shuffle workout</button>
+        </div>
+      </div>
+
+      <div class="workout-grid">
+        <section class="plan-column" aria-labelledby="plan-title">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Workout</p>
+              <h2 id="plan-title" tabindex="-1">Today’s session</h2>
+            </div>
+            <span class="plan-length" id="plan-length"></span>
+          </div>
+          <div class="phase-summary" id="phase-summary" aria-label="Workout breakdown"></div>
+          <div id="plan"></div>
+        </section>
+
+        <aside class="controls" aria-label="Session settings">
+          <section class="control-panel">
+            <h2>Session setup</h2>
+            <fieldset>
+              <legend>Duration</legend>
+              <div class="segmented" id="duration-options">
+                <label><input type="radio" name="duration" value="40" checked><span>40 <small>min</small></span></label>
+                <label><input type="radio" name="duration" value="50"><span>50 <small>min</small></span></label>
+                <label><input type="radio" name="duration" value="60"><span>60 <small>min</small></span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Effort</legend>
+              <div class="segmented" id="effort-options">
+                <label><input type="radio" name="effort" value="easy" checked><span>Easy</span></label>
+                <label><input type="radio" name="effort" value="steady"><span>Steady</span></label>
+              </div>
+              <p class="control-hint" id="effort-hint"></p>
+            </fieldset>
+            <button class="dark-button" id="start-workout" type="button"><span class="play-icon" aria-hidden="true"></span> <span id="start-workout-text">Start workout</span></button>
+            <p class="offline-status" id="offline-status" hidden><span aria-hidden="true">✓</span> Available offline</p>
+          </section>
+          <p class="aside-note"><strong>Equipment busy?</strong> Swap a move for another that trains the same pattern.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="library-view" class="library-view" hidden aria-labelledby="library-title">
+      <div class="library-head">
+        <h1 id="library-title" tabindex="-1">Exercise library<span>.</span></h1>
+        <p>Find a move and open its visual guide for setup and form cues.</p>
+      </div>
+      <div class="library-controls">
+        <label class="search-field" for="exercise-search"><span>Find an exercise</span><input id="exercise-search" type="search" placeholder="Search by exercise or equipment"></label>
+        <div class="filters" id="library-filters" aria-label="Filter exercises"></div>
+      </div>
+      <div class="library-grid" id="exercise-library"></div>
+      <p class="empty-state" id="empty-library" hidden>No matching exercises. Try another name or equipment.</p>
+    </section>
+  </main>
+
+  <footer class="frame footer"><span>Gym Shuffle</span><span id="footer-offline">Workout planner</span></footer>
+  <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+  <dialog id="exercise-dialog" aria-labelledby="exercise-name">
+    <div class="dialog-shell">
+      <button class="icon-button close-button" type="button" data-close aria-label="Close exercise guide">×</button>
+      <div id="exercise-detail"></div>
+    </div>
+  </dialog>
+  <dialog id="session-dialog" aria-labelledby="session-title">
+    <div class="dialog-shell session-shell">
+      <button class="icon-button close-button" type="button" data-close aria-label="Close workout timer">×</button>
+      <div id="session-progress"></div>
+      <div id="session-move"></div>
+      <div class="timer-controls" id="timer-controls">
+        <div class="timer-readout">
+          <p id="timer-label">Time left in this block</p>
+          <span id="timer-value" role="timer" aria-live="off">00:00</span>
+        </div>
+        <div class="session-actions">
+          <button class="outline-button" id="timer-toggle" type="button">Start timer</button>
+          <button class="dark-button" id="next-step" type="button">Next move</button>
+        </div>
+        <div class="session-nav">
+          <button class="text-button" id="previous-step" type="button">Previous move</button>
+          <button class="text-button" id="end-session" type="button">End workout</button>
+        </div>
+      </div>
+      <div id="session-done" class="session-completed" hidden>
+        <button class="dark-button" type="button" id="finish">Back to workout</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <div class="dialog-shell install-shell">
+      <button class="icon-button close-button" type="button" data-close aria-label="Close install instructions">×</button>
+      <h2 id="install-title">Install Gym Shuffle</h2>
+      <p id="install-instructions"></p>
+      <button class="dark-button" type="button" data-close>Got it</button>
+    </div>
+  </dialog>
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <div class="dialog-shell install-shell">
+      <h2 id="end-title">End this workout?</h2>
+      <p>This clears the current timer and progress through the workout.</p>
+      <div class="session-actions">
+        <button class="outline-button" type="button" data-close>Keep going</button>
+        <button class="dark-button" type="button" id="confirm-end">End workout</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
