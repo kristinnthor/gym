@@ -9,8 +9,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=7">
-  <script type="module" src="./app.mjs?v=7"></script>
+  <link rel="stylesheet" href="./styles.css?v=8">
+  <script type="module" src="./app.mjs?v=8"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -36,7 +36,11 @@
           <span class="hero-kicker"><span aria-hidden="true"></span> Gym session generator</span>
           <h1>Your next<br>workout<span>.</span></h1>
           <p>Pick your time. Get a balanced session with a visual guide for every move.</p>
-          <button class="primary-button shuffle-button" id="shuffle" type="button"><span class="shuffle-icon" aria-hidden="true">⤨</span> Shuffle workout</button>
+          <div class="hero-actions">
+            <button class="primary-button" id="shuffle" type="button"><span class="shuffle-icon" aria-hidden="true">⤨</span> Shuffle workout</button>
+            <button class="outline-button hero-resume" id="resume-workout" type="button" hidden>Resume workout</button>
+          </div>
+          <p class="hero-session-note" id="active-workout-note" hidden>Workout in progress</p>
           <a class="hero-sign-in" id="direct-google" href="/auth/google" hidden>Sign in with Google</a>
         </div>
       </div>
@@ -181,12 +185,12 @@
       </div>
     </div>
   </dialog>
-  <dialog id="end-dialog" aria-labelledby="end-title">
+  <dialog id="end-dialog" aria-labelledby="end-title" aria-describedby="end-description">
     <div class="dialog-shell install-shell">
       <h2 id="end-title">End this workout?</h2>
-      <p>This clears the current timer and progress through the workout.</p>
+      <p id="end-description">This clears the current timer and progress through the workout.</p>
       <div class="session-actions">
-        <button class="outline-button" type="button" data-close>Keep going</button>
+        <button class="outline-button" type="button" data-close autofocus>Keep current workout</button>
         <button class="dark-button" type="button" id="confirm-end">End workout</button>
       </div>
     </div>

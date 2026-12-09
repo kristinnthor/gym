@@ -8,6 +8,8 @@ Choose Balanced, Cardio, Strength, or a two-round CrossFit-style circuit, then c
 
 Open an exercise and use **Exercise targets** to set its intensity. The target changes the reps, carry time, intervals, or pace for that movement. For loaded exercises, enter your own weight in kg if you want it shown in the plan. These targets stay on this device and can be edited during a workout. Warm-ups and cool-downs keep their easy pace.
 
+If you leave the timer with a workout in progress, select **Resume workout** at the top of the planner to pick up where you left off. **Shuffle workout** asks before replacing the unfinished session.
+
 To include the partner-resisted band run in the circuit shuffle, check both **Running belt and resistance band** and **Partner and clear 30 m lane** in **Equipment**. The partner and lane checkbox requires a separate selection.
 
 On a phone, open the hosted site in a regular browser and select **Install app**. In iPhone Safari, use **Share → Add to Home Screen**. Wait for **Available offline** before relying on the app at the gym.

@@ -75,7 +75,10 @@ nav a:hover, nav a[aria-current="page"] { background: var(--soft); color: var(--
 .primary-button:hover { background: #e4ff91; }
 .dark-button { background: var(--dark); color: white; }
 .dark-button:hover { background: #343a2c; }
-.shuffle-button { margin-top: 1.5rem; padding-inline: 1.1rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+.hero-resume { min-height: 49px; padding-inline: .9rem; background: #191c17; border-color: #9da38c; }
+.hero-resume:hover { background: #343a2c; }
+.hero-copy .hero-session-note { margin-top: .55rem; font-size: .875rem; font-weight: 650; }
 .shuffle-icon { font-family: system-ui, sans-serif; font-size: 1.4rem; line-height: .8; }
 .play-icon { width: 0; height: 0; border-block: 6px solid transparent; border-left: 9px solid currentColor; }
 
@@ -106,7 +109,7 @@ nav a:hover, nav a[aria-current="page"] { background: var(--soft); color: var(--
 .move-meta { margin-top: .25rem; font-size: .875rem; color: var(--muted); }
 .swap-button { align-self: center; display: inline-flex; align-items: center; gap: .36rem; min-height: 44px; border: none; border-radius: .45rem; padding: .4rem .55rem; background: transparent; color: #4b5440; font-size: .8125rem; font-weight: 700; }
 .swap-button:hover:not(:disabled) { background: var(--soft); color: var(--ink); }
-.swap-button:disabled, .shuffle-button:disabled { opacity: .55; }
+.swap-button:disabled { opacity: .55; }
 .swap-button span { font-size: 1.1rem; line-height: 1; }
 .controls { position: sticky; top: 1rem; }
 .control-panel { border: 1px solid var(--line); background: var(--paper); border-radius: .9rem; padding: clamp(1rem, 2.4vw, 1.55rem); }
@@ -244,7 +247,7 @@ dialog::backdrop { background: #11140fb8; }
   .hero-copy { padding: 1.55rem 1.12rem 1.75rem; }
   .hero h1 { font-size: clamp(3.6rem, 12vw, 5.5rem); line-height: .84; }
   .hero-copy p { max-width: 22ch; }
-  .shuffle-button { margin-top: 1rem; }
+  .hero-actions { margin-top: 1rem; }
   .workout-grid { margin-top: .8rem; display: flex; flex-direction: column; gap: 1.35rem; }
   .controls, .plan-column { width: 100%; }
   .controls { order: -1; position: static; }

@@ -2,8 +2,8 @@ import {
   allEquipment, bandRunLane, buildWorkout, canSetLoad, canSwap, defaultEquipment, describeBlock,
   exercises, fitMovesToEquipment, gymEquipment, initialMoves, intensityOptions,
   sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=7';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=7';
+} from './workouts.mjs?v=8';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=8';
 
 const $ = selector => document.querySelector(selector);
 const guest = location.pathname === '/guest';
@@ -15,6 +15,7 @@ const effortOptions = ['easy', 'steady'];
 const workoutDialog = $('#session-dialog');
 const exerciseDialog = $('#exercise-dialog');
 const equipmentDialog = $('#equipment-dialog');
+const endDialog = $('#end-dialog');
 const typeSelect = $('#session-type');
 const tabLinks = document.querySelectorAll('[data-tab]');
 let timerInterval;
@@ -22,6 +23,7 @@ let installPrompt;
 let libraryFilter = 'All';
 let historyRefresh;
 let finishingWorkout = false;
+let pendingShuffle = null;
 
 const defaultState = {
   duration: 40, effort: 'easy', type: 'balanced', ids: initialMoves(), equipment: defaultEquipment,
@@ -138,7 +140,7 @@ function renderWorkout() {
     return `<section class="phase-group" aria-label="${name}"><div class="phase-heading"><h3>${name}</h3></div>${rows}</section>`;
   }).join('');
   $('#effort-hint').textContent = state.session
-    ? 'Resume or end the current workout to change its setup.'
+    ? 'Finish or end the current workout to edit its setup.'
     : state.effort === 'easy'
       ? 'Start with one light set. Take the rest of the block as needed.'
       : 'Use manageable weights and rest between sets.';
@@ -146,7 +148,8 @@ function renderWorkout() {
     input.checked = input.value === String(state[input.name]);
     input.disabled = Boolean(state.session);
   });
-  $('#shuffle').disabled = Boolean(state.session);
+  $('#resume-workout').hidden = !state.session;
+  $('#active-workout-note').hidden = !state.session;
   $('#edit-equipment').disabled = Boolean(state.session);
   $('#equipment-count').textContent = `${state.equipment.length} of ${allEquipment.length} free`;
   $('#start-workout-text').textContent = state.session ? 'Resume workout' : 'Start workout';
@@ -405,16 +408,39 @@ async function changeStep(index) {
   workoutDialog.scrollTop = 0;
 }
 
+function revealWorkoutPlan() {
+  if (matchMedia('(max-width: 680px)').matches) $('#plan-title').focus();
+}
+
+function applyShuffle(picks) {
+  state.ids = picks;
+  updateWorkout(`A new ${state.duration}-minute workout is ready.`);
+  revealWorkoutPlan();
+}
+
+function requestEndWorkout(picks = null) {
+  if (!state.session || finishingWorkout) return;
+  pendingShuffle = picks;
+  $('#end-title').textContent = picks ? 'Shuffle a new workout?' : 'End this workout?';
+  $('#end-description').textContent = picks
+    ? 'This replaces your in-progress workout and clears its timer and unfinished progress.'
+    : 'This clears the current timer and progress through the workout.';
+  $('#confirm-end').textContent = picks ? 'Shuffle new workout' : 'End workout';
+  endDialog.showModal();
+}
+
 $('#shuffle').addEventListener('click', () => {
   const picks = shuffleMoves(state.ids, state.equipment, state.type);
-  const changed = picks.some((id, index) => id !== state.ids[index]);
-  state.ids = picks;
-  updateWorkout(changed ? `A new ${state.duration}-minute workout is ready.` : 'This equipment selection has one workout combination.');
-  if (!changed) {
-    $('#plan-note').textContent = 'This equipment selection has one workout combination.';
+  if (picks.every((id, index) => id === state.ids[index])) {
+    const message = 'This equipment selection has one workout combination.';
+    $('#plan-note').textContent = message;
     $('#plan-note').hidden = false;
+    announce(message);
+    revealWorkoutPlan();
+    return;
   }
-  if (matchMedia('(max-width: 680px)').matches) $('#plan-title').focus();
+  if (state.session) requestEndWorkout(picks);
+  else applyShuffle(picks);
 });
 
 typeSelect.innerHTML = Object.entries(sessionTypes).map(([id, type]) => `<option value="${id}">${type.label}</option>`).join('');
@@ -500,18 +526,21 @@ document.addEventListener('input', event => {
   }
 });
 
-$('#start-workout').addEventListener('click', () => {
+function openWorkout() {
   if (!state.session) initializeSession(0);
   renderWorkout();
   renderSession();
   workoutDialog.showModal();
   $('#session-title').focus({ preventScroll: true });
   timerInterval = setInterval(renderTime, 250);
-});
+}
+
+$('#start-workout').addEventListener('click', openWorkout);
+$('#resume-workout').addEventListener('click', openWorkout);
 
 workoutDialog.addEventListener('close', () => {
   clearInterval(timerInterval);
-  $('#start-workout').focus({ preventScroll: true });
+  if (document.activeElement === document.body) $('#start-workout').focus({ preventScroll: true });
 });
 
 $('#timer-toggle').addEventListener('click', () => {
@@ -530,12 +559,15 @@ $('#next-step').addEventListener('click', () => changeStep(state.session.index +
 $('#previous-step').addEventListener('click', () => changeStep(state.session.index - 1));
 $('#finish').addEventListener('click', () => workoutDialog.close());
 $('#view-completed-history').addEventListener('click', () => workoutDialog.close());
-$('#end-session').addEventListener('click', () => $('#end-dialog').showModal());
+$('#end-session').addEventListener('click', () => requestEndWorkout());
 $('#confirm-end').addEventListener('click', () => {
+  const picks = pendingShuffle;
+  pendingShuffle = null;
   state.session = null;
-  updateWorkout('Workout ended.');
-  $('#end-dialog').close();
-  workoutDialog.close();
+  endDialog.close();
+  if (workoutDialog.open) workoutDialog.close();
+  if (picks) applyShuffle(picks);
+  else updateWorkout('Workout ended.');
 });
 
 $('#library-filters').innerHTML = ['All', 'Strength', 'Cardio', 'Starred'].map(label => `
@@ -602,7 +634,7 @@ refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v7' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v8' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';
