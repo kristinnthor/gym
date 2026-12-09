@@ -9,8 +9,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script type="module" src="./app.mjs?v=3"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -32,7 +32,7 @@
     <section class="workout-view" id="workout-view" aria-label="Workout planner">
       <div class="hero">
         <div class="hero-copy">
-          <span class="hero-kicker"><span aria-hidden="true"></span> Full-body gym sessions</span>
+          <span class="hero-kicker"><span aria-hidden="true"></span> Gym session generator</span>
           <h1>Your next<br>workout<span>.</span></h1>
           <p>Pick your time. Get a balanced session with a visual guide for every move.</p>
           <button class="primary-button shuffle-button" id="shuffle" type="button"><span class="shuffle-icon" aria-hidden="true">⤨</span> Shuffle workout</button>
@@ -43,18 +43,24 @@
         <section class="plan-column" aria-labelledby="plan-title">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Workout</p>
+              <p class="section-kicker" id="session-kind">Balanced workout</p>
               <h2 id="plan-title" tabindex="-1">Today’s session</h2>
             </div>
             <span class="plan-length" id="plan-length"></span>
           </div>
           <div class="phase-summary" id="phase-summary" aria-label="Workout breakdown"></div>
+          <p class="plan-note" id="plan-note" hidden></p>
           <div id="plan"></div>
         </section>
 
         <aside class="controls" aria-label="Session settings">
           <section class="control-panel">
             <h2>Session setup</h2>
+            <div class="type-field">
+              <label for="session-type">Session type</label>
+              <div class="type-select"><select id="session-type" aria-describedby="type-hint"></select></div>
+              <p id="type-hint"></p>
+            </div>
             <fieldset>
               <legend>Duration</legend>
               <div class="segmented" id="duration-options">
@@ -71,6 +77,9 @@
               </div>
               <p class="control-hint" id="effort-hint"></p>
             </fieldset>
+            <button class="equipment-button" id="edit-equipment" type="button" aria-haspopup="dialog">
+              <span>Equipment</span><strong id="equipment-count"></strong><span class="equipment-chevron" aria-hidden="true"></span>
+            </button>
             <button class="dark-button" id="start-workout" type="button"><span class="play-icon" aria-hidden="true"></span> <span id="start-workout-text">Start workout</span></button>
             <p class="offline-status" id="offline-status" hidden><span aria-hidden="true">✓</span> Available offline</p>
           </section>
@@ -132,6 +141,24 @@
       <h2 id="install-title">Install Gym Shuffle</h2>
       <p id="install-instructions"></p>
       <button class="dark-button" type="button" data-close>Got it</button>
+    </div>
+  </dialog>
+  <dialog id="equipment-dialog" aria-labelledby="equipment-title" aria-describedby="equipment-help">
+    <div class="dialog-shell">
+      <button class="icon-button close-button" type="button" data-close aria-label="Cancel equipment changes">×</button>
+      <h2 id="equipment-title" tabindex="-1">What’s free?</h2>
+      <p class="equipment-help" id="equipment-help">Check the gear you can use today. If a station is busy, Gym Shuffle can use a bodyweight move.</p>
+      <fieldset class="equipment-field">
+        <legend>Equipment available</legend>
+        <div class="equipment-grid" id="equipment-options"></div>
+      </fieldset>
+      <div class="equipment-actions">
+        <div>
+          <button class="text-button" id="select-all-equipment" type="button">Select all</button>
+          <button class="text-button" id="clear-equipment" type="button">Clear all</button>
+        </div>
+        <button class="dark-button" id="save-equipment" type="button">Save equipment</button>
+      </div>
     </div>
   </dialog>
   <dialog id="end-dialog" aria-labelledby="end-title">

@@ -1,6 +1,21 @@
+export const gymEquipment = {
+  dumbbells: 'Dumbbells',
+  kettlebells: 'Kettlebells',
+  trx: 'TRX straps',
+  bench: 'Stable bench',
+  mat: 'Exercise mat',
+  bike: 'Trainer bike',
+  treadmill: 'Treadmill',
+  rower: 'Rowing machine',
+  skierg: 'SkiErg',
+};
+
+export const allEquipment = Object.keys(gymEquipment);
+
 export const exercises = {
   'goblet-squat': {
     name: 'Goblet squat', group: 'Squat', equipment: 'Dumbbell', art: ['strength', 0, 0],
+    requires: [['dumbbells']],
     alt: 'The lifter holds a dumbbell at the chest with hips lowered and both feet flat.',
     dose: '8–10 reps',
     cues: [
@@ -11,6 +26,7 @@ export const exercises = {
   },
   'box-squat': {
     name: 'Box squat', group: 'Squat', equipment: 'Stable bench', art: ['strength', 2, 1],
+    requires: [['bench']],
     alt: 'The lifter lightly touches a bench behind them while keeping both feet on the floor.',
     dose: '8–10 reps',
     cues: [
@@ -21,6 +37,7 @@ export const exercises = {
   },
   'kettlebell-deadlift': {
     name: 'Kettlebell deadlift', group: 'Hinge', equipment: 'Kettlebell', art: ['strength', 1, 0],
+    requires: [['kettlebells']],
     alt: 'The lifter hinges at the hips to grip a kettlebell between their feet.',
     dose: '8–10 reps',
     cues: [
@@ -30,7 +47,8 @@ export const exercises = {
     ],
   },
   'glute-bridge': {
-    name: 'Glute bridge', group: 'Hinge', equipment: 'Mat', art: ['bodyweight', 1, 0],
+    name: 'Glute bridge', group: 'Hinge', equipment: 'Floor space', art: ['bodyweight', 1, 0],
+    optionalMat: true,
     alt: 'The lifter lies with shoulders on the floor, knees bent and hips raised.',
     dose: '8–10 reps',
     cues: [
@@ -41,6 +59,7 @@ export const exercises = {
   },
   'trx-row': {
     name: 'TRX row', group: 'Pull', equipment: 'Suspension straps', art: ['strength', 0, 1],
+    requires: [['trx']],
     alt: 'The lifter leans back in a straight line with elbows bending to row on suspension straps.',
     dose: '8–10 reps',
     cues: [
@@ -51,6 +70,7 @@ export const exercises = {
   },
   'dumbbell-row': {
     name: 'Supported dumbbell row', group: 'Pull', equipment: 'Dumbbell + stable bench', art: ['strength', 1, 1],
+    requires: [['dumbbells', 'bench']],
     alt: 'The lifter braces one hand on a bench and draws a dumbbell toward the opposite hip.',
     dose: '6–8 reps per side',
     cues: [
@@ -60,7 +80,8 @@ export const exercises = {
     ],
   },
   'floor-press': {
-    name: 'Dumbbell floor press', group: 'Push', equipment: 'Dumbbells + mat', art: ['strength', 2, 0],
+    name: 'Dumbbell floor press', group: 'Push', equipment: 'Dumbbells', art: ['strength', 2, 0],
+    requires: [['dumbbells']],
     alt: 'The lifter lies on their back with bent knees and presses two dumbbells above the chest.',
     dose: '8–10 reps',
     cues: [
@@ -71,6 +92,7 @@ export const exercises = {
   },
   'incline-pushup': {
     name: 'Incline push-up', group: 'Push', equipment: 'Stable bench', art: ['bodyweight', 0, 0],
+    requires: [['bench']],
     alt: 'The lifter keeps a straight line from shoulders to heels with both palms on a stable bench.',
     dose: '6–10 reps',
     cues: [
@@ -81,6 +103,7 @@ export const exercises = {
   },
   'suitcase-carry': {
     name: 'Suitcase carry', group: 'Core', equipment: 'Dumbbell or kettlebell', art: ['bodyweight', 0, 1],
+    requires: [['dumbbells'], ['kettlebells']],
     alt: 'The lifter stands tall and holds a single dumbbell down by one side.',
     dose: '20–30 sec per side',
     cues: [
@@ -90,7 +113,8 @@ export const exercises = {
     ],
   },
   'dead-bug': {
-    name: 'Dead bug', group: 'Core', equipment: 'Mat', art: ['bodyweight', 1, 1],
+    name: 'Dead bug', group: 'Core', equipment: 'Floor space', art: ['bodyweight', 1, 1],
+    optionalMat: true,
     alt: 'From a back-lying position, the lifter reaches one arm and the opposite leg away.',
     dose: '5–8 reps per side',
     cues: [
@@ -101,6 +125,7 @@ export const exercises = {
   },
   bike: {
     name: 'Stationary bike', group: 'Cardio', equipment: 'Trainer bike', art: ['cardio', 0, 0],
+    requires: [['bike']],
     alt: 'The rider sits on an upright bike with one knee slightly bent at the bottom of the pedal stroke.',
     cues: [
       'Adjust the saddle so your knee is slightly bent at the bottom of the pedal stroke.',
@@ -110,6 +135,7 @@ export const exercises = {
   },
   treadmill: {
     name: 'Treadmill walk', group: 'Cardio', equipment: 'Treadmill', art: ['cardio', 1, 0],
+    requires: [['treadmill']],
     alt: 'The walker stands tall on a flat treadmill and faces the console.',
     cues: [
       'Attach the safety clip if available and start the belt at a gentle pace.',
@@ -119,6 +145,7 @@ export const exercises = {
   },
   rower: {
     name: 'Indoor rower', group: 'Cardio', equipment: 'Rowing machine', art: ['cardio', 0, 1],
+    requires: [['rower']],
     alt: 'The rower has extended legs and brings the handle in toward the lower ribs.',
     link: 'https://www.concept2.com/training/rowing-technique',
     cues: [
@@ -129,6 +156,7 @@ export const exercises = {
   },
   skierg: {
     name: 'SkiErg', group: 'Cardio', equipment: 'SkiErg', art: ['cardio', 1, 1],
+    requires: [['skierg']],
     alt: 'The lifter guides the SkiErg handles down to their thighs with a small hip hinge.',
     link: 'https://www.concept2.com/training/skierg-technique',
     cues: [
@@ -137,67 +165,208 @@ export const exercises = {
       'Stand and return your arms smoothly. Keep the pace easy while learning the motion.',
     ],
   },
+  'bodyweight-squat': {
+    name: 'Bodyweight squat', group: 'Squat', equipment: 'Floor space', art: ['fallback', 0, 0],
+    alt: 'The lifter bends at the hips and knees with both feet flat and arms reaching forward for balance.',
+    dose: '6–10 reps',
+    cues: [
+      'Stand with feet about shoulder-width apart. Reach your arms forward for balance.',
+      'Bend at your hips and knees. Lower only as far as feels comfortable with your feet flat.',
+      'Stand up smoothly. Keep your knees pointing in the same direction as your toes.',
+    ],
+  },
+  'wall-pushup': {
+    name: 'Wall push-up', group: 'Push', equipment: 'Wall space', art: ['fallback', 1, 0],
+    alt: 'The lifter leans against a wall with palms planted and elbows bent.',
+    dose: '6–10 reps',
+    cues: [
+      'Place both palms against a stable wall at about shoulder height.',
+      'Step back a little, bend your elbows, and lower your chest toward the wall.',
+      'Push away gently. Move closer to the wall for an easier set.',
+    ],
+  },
+  'prone-w': {
+    name: 'Prone W raise', group: 'Pull', equipment: 'Floor space', art: ['fallback', 0, 1],
+    alt: 'From a face-down position, the lifter bends both arms into a W and raises the hands and elbows slightly.',
+    optionalMat: true,
+    dose: '6–8 reps',
+    cues: [
+      'Lie face down on a comfortable surface. Bend your elbows so your arms resemble a W.',
+      'Keep your neck relaxed and gently bring your shoulder blades together. Lift your arms a little.',
+      'Pause briefly and lower with control. Keep your torso and legs relaxed against the floor.',
+    ],
+  },
+  'easy-march': {
+    name: 'Easy march or walk', group: 'Cardio', equipment: 'Floor space', art: ['fallback', 1, 1],
+    alt: 'The person stands upright and lifts one knee slightly while marching in place.',
+    cues: [
+      'Use a clear, flat area. Walk or march in place with short comfortable steps.',
+      'Keep your arms relaxed and your breathing at an easy, conversational pace.',
+      'Slow down or pause as needed during the block.',
+    ],
+  },
 };
 
-export const phases = [
-  { name: 'Warm-up', id: 'warmup' },
-  { name: 'Strength', id: 'strength' },
-  { name: 'Cardio', id: 'cardio' },
-  { name: 'Cool-down', id: 'cooldown' },
-];
+const options = {
+  warmup: { moves: ['bike', 'treadmill', 'rower'], fallback: 'easy-march' },
+  squat: { moves: ['goblet-squat', 'box-squat'], fallback: 'bodyweight-squat' },
+  hinge: { moves: ['kettlebell-deadlift', 'glute-bridge'] },
+  pull: { moves: ['trx-row', 'dumbbell-row'], fallback: 'prone-w' },
+  push: { moves: ['floor-press', 'incline-pushup'], fallback: 'wall-pushup' },
+  core: { moves: ['suitcase-carry', 'dead-bug'] },
+  cardio: { moves: ['treadmill', 'bike', 'rower', 'skierg'], fallback: 'easy-march' },
+  cooldown: { moves: ['bike', 'treadmill'], fallback: 'easy-march' },
+};
 
-const slots = [
-  { phase: 'warmup', moves: ['bike', 'treadmill', 'rower'] },
-  { phase: 'strength', moves: ['goblet-squat', 'box-squat'] },
-  { phase: 'strength', moves: ['kettlebell-deadlift', 'glute-bridge'] },
-  { phase: 'strength', moves: ['trx-row', 'dumbbell-row'] },
-  { phase: 'strength', moves: ['floor-press', 'incline-pushup'] },
-  { phase: 'strength', moves: ['suitcase-carry', 'dead-bug'] },
-  { phase: 'cardio', moves: ['treadmill', 'bike', 'rower', 'skierg'] },
-  { phase: 'cooldown', moves: ['bike', 'treadmill'] },
-];
+const warmup = { id: 'warmup', name: 'Warm-up', keys: ['warmup'] };
+const strength = { id: 'strength', name: 'Strength', keys: ['squat', 'hinge', 'pull', 'push', 'core'] };
+const cooldown = { id: 'cooldown', name: 'Cool-down', keys: ['cooldown'] };
+
+export const sessionTypes = {
+  balanced: {
+    label: 'Balanced',
+    hint: 'Five strength moves and an easy cardio block.',
+    sections: [warmup, strength, { id: 'cardio', name: 'Cardio', keys: ['cardio'] }, cooldown],
+  },
+  cardio: {
+    label: 'Cardio',
+    hint: 'Three blocks at a pace you can talk through. Slow down or switch machines when you need to.',
+    sections: [warmup, { id: 'cardio', name: 'Cardio', keys: ['cardio', 'cardio', 'cardio'] }, cooldown],
+  },
+  strength: {
+    label: 'Strength',
+    hint: 'Full-body lifts with more time to set up, rest, and practise form.',
+    sections: [warmup, strength, cooldown],
+  },
+  circuit: {
+    label: 'CrossFit-style circuit',
+    hint: 'Two rounds of simple strength stations and conversational cardio. Take the rest you need.',
+    sections: [warmup, { id: 'circuit', name: 'Circuit', keys: ['squat', 'hinge', 'pull', 'push', 'cardio'], rounds: 2 }, cooldown],
+  },
+};
 
 const blockTimes = {
-  40: { warmup: 6, strength: 4, cardio: 10, cooldown: 4 },
-  50: { warmup: 7, strength: 5, cardio: 13, cooldown: 5 },
-  60: { warmup: 8, strength: 6, cardio: 17, cooldown: 5 },
+  40: { warmup: 6, strength: 20, cardio: 10, cooldown: 4 },
+  50: { warmup: 7, strength: 25, cardio: 13, cooldown: 5 },
+  60: { warmup: 8, strength: 30, cardio: 17, cooldown: 5 },
 };
+
+function slotOptions(type) {
+  return sessionTypes[type].sections.flatMap(section => section.keys.map(key => options[key]));
+}
 
 function pick(items, random) {
   return items[Math.floor(random() * items.length)];
 }
 
-export function initialMoves() {
-  return slots.map(slot => slot.moves[0]);
+export function initialMoves(type = 'balanced') {
+  return slotOptions(type).map(slot => slot.moves[0]);
 }
 
-export function validMoves(ids) {
+export function validMoves(ids, type = 'balanced') {
+  const slots = slotOptions(type);
   return Array.isArray(ids) && ids.length === slots.length
-    && slots.every((slot, index) => slot.moves.includes(ids[index]));
+    && slots.every((slot, index) => slot.moves.includes(ids[index]) || (slot.fallback && ids[index] === slot.fallback));
 }
 
-export function shuffleMoves(previous, random = Math.random) {
-  const ids = slots.map(slot => pick(slot.moves, random));
+function canUse(id, available) {
+  return !exercises[id].requires || exercises[id].requires.some(group => group.every(gear => available.includes(gear)));
+}
+
+function choicesFor(slot, available) {
+  const choices = slot.moves.filter(id => canUse(id, available));
+  if (choices.length === 0 && slot.fallback) choices.push(slot.fallback);
+  return choices;
+}
+
+export function fitMovesToEquipment(ids, available, type = 'balanced') {
+  const slots = slotOptions(type);
+  return ids.map((id, index) => canUse(id, available) ? id : choicesFor(slots[index], available)[0]);
+}
+
+export function shuffleMoves(previous, available = allEquipment, type = 'balanced', random = Math.random) {
+  const slots = slotOptions(type);
+  const choices = slots.map(slot => choicesFor(slot, available));
+  const ids = [];
+  for (const [index, choicesForStep] of choices.entries()) {
+    const followsCardio = slots[index] === options.cardio && slots[index - 1] === options.cardio;
+    const alternatives = followsCardio ? choicesForStep.filter(id => id !== ids[index - 1]) : choicesForStep;
+    ids.push(pick(alternatives.length ? alternatives : choicesForStep, random));
+  }
   if (ids.every((id, index) => id === previous[index])) {
-    const index = Math.floor(random() * slots.length);
-    ids[index] = swapMove(ids, index, random)[index];
+    const changeable = choices.map((options, index) => options.length > 1 ? index : -1).filter(index => index >= 0);
+    if (changeable.length) {
+      const index = pick(changeable, random);
+      ids[index] = pick(choices[index].filter(id => id !== ids[index]), random);
+    }
   }
   return ids;
 }
 
-export function swapMove(ids, index, random = Math.random) {
-  const choices = slots[index].moves.filter(id => id !== ids[index]);
-  return ids.map((id, slot) => slot === index ? pick(choices, random) : id);
+function alternatives(id, index, available, type) {
+  const slot = slotOptions(type)[index];
+  const options = choicesFor(slot, available).filter(choice => choice !== id);
+  if (options.length === 0 && slot.fallback && id !== slot.fallback) return [slot.fallback];
+  return options;
 }
 
-export function buildWorkout(ids, duration, effort) {
-  const minutes = blockTimes[duration];
-  return ids.map((id, index) => {
-    const move = exercises[id];
-    const { phase } = slots[index];
-    const prescription = phase === 'strength'
-      ? `${effort === 'easy' ? '1–2' : '2–3'} sets · ${move.dose}`
-      : phase === 'cardio' && effort === 'steady' ? 'Comfortable, steady pace' : 'Easy pace';
-    return { id, move, phase, minutes: minutes[phase], prescription };
-  });
+export function canSwap(id, index, available, type = 'balanced') {
+  return alternatives(id, index, available, type).length > 0;
+}
+
+export function swapMove(ids, index, available = allEquipment, type = 'balanced', random = Math.random) {
+  const choices = alternatives(ids[index], index, available, type);
+  return ids.map((id, slot) => slot === index && choices.length ? pick(choices, random) : id);
+}
+
+function equipmentLabel(id, available) {
+  const move = exercises[id];
+  if (move.optionalMat && available.includes('mat')) return 'Exercise mat';
+  if (id === 'suitcase-carry') {
+    if (!available.includes('kettlebells')) return 'Dumbbell';
+    if (!available.includes('dumbbells')) return 'Kettlebell';
+  }
+  return move.equipment;
+}
+
+function describeBlock(move, section, effort) {
+  if (move.dose) {
+    if (section === 'circuit') return `1 set · ${move.dose}`;
+    return `${effort === 'easy' ? '1–2' : '2–3'} sets · ${move.dose}`;
+  }
+  const steadyCardio = ['cardio', 'circuit'].includes(section) && effort === 'steady';
+  return steadyCardio ? 'Comfortable, steady pace' : 'Easy pace';
+}
+
+export function buildWorkout(ids, duration, effort, available = allEquipment, type = 'balanced') {
+  const timing = blockTimes[duration];
+  const mainMinutes = duration - timing.warmup - timing.cooldown;
+  const steps = [];
+  let slotStart = 0;
+  for (const section of sessionTypes[type].sections) {
+    const { id, name, keys, rounds = 1 } = section;
+    const totalMinutes = id === 'warmup' || id === 'cooldown' || type === 'balanced'
+      ? timing[id]
+      : mainMinutes;
+    const blocks = keys.length * rounds;
+    const base = Math.floor(totalMinutes / blocks);
+    const extra = totalMinutes % blocks;
+    for (let round = 0; round < rounds; round++) {
+      for (let index = 0; index < keys.length; index++) {
+        const slot = slotStart + index;
+        const moveId = ids[slot];
+        const move = exercises[moveId];
+        steps.push({
+          id: moveId, move, slot, section: id,
+          phase: rounds > 1 ? `${id}-${round + 1}` : id,
+          phaseLabel: rounds > 1 ? `Round ${round + 1}` : name,
+          equipment: equipmentLabel(moveId, available),
+          minutes: base + Number(round * keys.length + index < extra),
+          prescription: describeBlock(move, id, effort),
+        });
+      }
+    }
+    slotStart += keys.length;
+  }
+  return steps;
 }

@@ -1,7 +1,7 @@
 const cachePrefix = 'gym-shuffle-';
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v3`;
 const assets = [
-  './index.html', './styles.css', './app.mjs', './workouts.mjs', './manifest.webmanifest',
+  './index.html', './styles.css?v=3', './app.mjs?v=3', './workouts.mjs?v=3', './manifest.webmanifest',
   './assets/hero.jpg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/dm-sans.woff2', './assets/barlow-condensed.woff2',
   './assets/strength-0-0.jpg', './assets/strength-1-0.jpg', './assets/strength-2-0.jpg',
@@ -9,12 +9,13 @@ const assets = [
   './assets/bodyweight-0-0.jpg', './assets/bodyweight-1-0.jpg',
   './assets/bodyweight-0-1.jpg', './assets/bodyweight-1-1.jpg',
   './assets/cardio-0-0.jpg', './assets/cardio-1-0.jpg', './assets/cardio-0-1.jpg', './assets/cardio-1-1.jpg',
+  './assets/fallback-0-0.jpg', './assets/fallback-1-0.jpg', './assets/fallback-0-1.jpg', './assets/fallback-1-1.jpg',
 ];
 const home = new URL('./index.html', self.location).href;
 const assetURLs = new Set(assets.map(path => new URL(path, self.location).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
