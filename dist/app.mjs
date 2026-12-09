@@ -1,8 +1,8 @@
 import {
   allEquipment, buildWorkout, canSwap, exercises, fitMovesToEquipment, gymEquipment,
   initialMoves, sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=4';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=4';
+} from './workouts.mjs?v=5';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=5';
 
 const $ = selector => document.querySelector(selector);
 const key = 'gym-shuffle-workout-v1';
@@ -240,7 +240,12 @@ function refreshHistory() {
     historyRefresh = (async () => {
       let syncFailed = !navigator.onLine;
       if (!syncFailed) {
-        try { await syncWorkouts({ pull: true }); }
+        try {
+          const viewer = await syncWorkouts({ pull: true });
+          $('#share-access').hidden = !viewer?.canManageSharing;
+          $('#direct-google').hidden = !viewer?.canManageSharing || viewer?.googleSession;
+          $('#google-sign-out').hidden = !viewer?.googleSession;
+        }
         catch { syncFailed = true; }
       }
       await renderHistory(syncFailed);
@@ -522,7 +527,7 @@ refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v4' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v5' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';

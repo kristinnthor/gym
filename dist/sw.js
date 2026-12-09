@@ -1,9 +1,9 @@
-import { historySyncTag, syncWorkouts } from './history.mjs?v=4';
+import { historySyncTag, syncWorkouts } from './history.mjs?v=5';
 
 const cachePrefix = 'gym-shuffle-';
-const cacheName = `${cachePrefix}v4`;
+const cacheName = `${cachePrefix}v5`;
 const assets = [
-  './index.html', './styles.css?v=4', './app.mjs?v=4', './workouts.mjs?v=4', './history.mjs?v=4', './manifest.webmanifest',
+  './index.html', './styles.css?v=5', './app.mjs?v=5', './workouts.mjs?v=5', './history.mjs?v=5', './manifest.webmanifest',
   './assets/hero.jpg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/dm-sans.woff2', './assets/barlow-condensed.woff2',
   './assets/strength-0-0.jpg', './assets/strength-1-0.jpg', './assets/strength-2-0.jpg',

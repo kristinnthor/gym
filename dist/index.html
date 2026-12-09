@@ -9,8 +9,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=4">
-  <script type="module" src="./app.mjs?v=4"></script>
+  <link rel="stylesheet" href="./styles.css?v=5">
+  <script type="module" src="./app.mjs?v=5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -110,6 +110,12 @@
       <p class="history-status" id="history-status" role="status"></p>
       <div id="history-list"></div>
       <p class="empty-state" id="empty-history" hidden>Finished workouts will appear here.</p>
+      <div class="history-account" id="history-account">
+        <a id="share-access" href="/sharing" hidden>Share access</a>
+        <a id="direct-google" href="/auth/google" hidden>Sign in with Google</a>
+        <form id="google-sign-out" method="post" action="/auth/sign-out" hidden><button class="text-button" type="submit">Sign out</button></form>
+        <a href="/privacy">Privacy</a>
+      </div>
     </section>
   </main>
 

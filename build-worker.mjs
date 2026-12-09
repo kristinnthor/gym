@@ -25,9 +25,11 @@ for (const file of files) {
   const type = types[extname(file)];
   if (type) assets[`/${file}`] = [type, (await readFile(resolve(distribution, file))).toString('base64')];
 }
-const worker = await readFile(resolve(project, 'worker/index.mjs'), 'utf8');
+const google = await readFile(resolve(project, 'worker/google-auth.mjs'), 'utf8');
+const worker = (await readFile(resolve(project, 'worker/index.mjs'), 'utf8'))
+  .replace(/^import \{[\s\S]*?\} from '\.\/google-auth\.mjs';\s*/, '');
 const output = resolve(distribution, 'server');
 await mkdir(output, { recursive: true });
 const exercisesForLog = JSON.stringify(Object.keys(exercises));
 const typesForLog = JSON.stringify(Object.keys(sessionTypes));
-await writeFile(resolve(output, 'index.js'), `${worker}\nexport default gymShuffleWorker(${JSON.stringify(assets)}, ${exercisesForLog}, ${typesForLog});\n`);
+await writeFile(resolve(output, 'index.js'), `${google}\n${worker}\nexport default gymShuffleWorker(${JSON.stringify(assets)}, ${exercisesForLog}, ${typesForLog});\n`);

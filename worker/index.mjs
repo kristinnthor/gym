@@ -1,3 +1,5 @@
+import { cleanEmail, googleEnabled, googlePrincipal, googleRequired, googleRoutes, identityHash, manageGoogleSharing, ownerProfile, signInPage } from './google-auth.mjs';
+
 const readFields = `
   workout_id AS id, started_at AS startedAt, completed_at AS completedAt,
   session_type AS type, effort, planned_minutes AS plannedMinutes, exercise_ids AS exerciseIds
@@ -25,15 +27,6 @@ function sameKey(left, right) {
   return difference === 0;
 }
 
-function emailText(value) {
-  return value?.trim().toLowerCase();
-}
-
-async function hashOwner(email) {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
-  return Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, '0')).join('');
-}
-
 function validateWorkout(body, exercises, types) {
   if (!body || typeof body.id !== 'string' || !idPattern.test(body.id)
     || !types.has(body.type) || !['easy', 'steady'].includes(body.effort)
@@ -52,14 +45,17 @@ function decodeRows(result) {
   return result.results.map(row => ({ ...row, exerciseIds: JSON.parse(row.exerciseIds) }));
 }
 
-async function browseWorkouts(request, env, ownerId, ownerHash, workoutTypes, exerciseIds) {
-  const account = await hashOwner(`gym-shuffle:${ownerId}`);
+async function browseWorkouts(request, env, principal, ownerHash, workoutTypes, exerciseIds) {
+  const ownerId = principal.isOwner ? await ownerProfile(env, ownerHash, principal.id) : principal.id;
+  const who = principal.isOwner ? ownerHash : null;
+  const account = await identityHash(`gym-shuffle:${ownerId}`);
   if (request.method === 'GET') {
     const result = await env.DB.prepare(`
       SELECT ${readFields} FROM gym_workouts WHERE owner_id = ?
       ORDER BY completed_at DESC, workout_id DESC LIMIT 500
     `).bind(ownerId).all();
-    return json({ version: 1, account, workouts: decodeRows(result) });
+    const viewer = { canManageSharing: principal.isOwner && googleEnabled(env), googleSession: principal.provider === 'google' };
+    return json({ version: 1, account, viewer, workouts: decodeRows(result) });
   }
   if (request.method !== 'POST') return json({ error: 'Method unavailable.' }, 405);
   const origin = request.headers.get('origin');
@@ -82,7 +78,7 @@ async function browseWorkouts(request, env, ownerId, ownerHash, workoutTypes, ex
       (owner_id, owner_hash, workout_id, started_at, completed_at, workout_day, session_type, effort, planned_minutes, exercise_ids)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (owner_id, workout_id) DO NOTHING
-  `).bind(ownerId, ownerHash, workout.id, workout.startedAt, workout.completedAt, day, workout.type,
+  `).bind(ownerId, who, workout.id, workout.startedAt, workout.completedAt, day, workout.type,
     workout.effort, workout.plannedMinutes, JSON.stringify(workout.exerciseIds)).run();
   return json({ saved: workout.id });
 }
@@ -126,16 +122,33 @@ export function gymShuffleWorker(assets, exerciseIds, sessionTypes) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
-      if (!['/api/workouts', '/api/check-in'].includes(url.pathname)) return serveAsset(request, url, assets);
-      const ownerEmail = emailText(env.GYM_SHUFFLE_OWNER_EMAIL);
-      if (!ownerEmail || !env.DB) return json({ error: 'Workout sync is unavailable.' }, 503);
+      const ownerEmail = cleanEmail(env.GYM_SHUFFLE_OWNER_EMAIL);
+      const protectedPath = ['/api/workouts', '/api/check-in', '/sharing', '/privacy'].includes(url.pathname)
+        || url.pathname.startsWith('/auth/');
+      const requireGoogle = googleRequired(env);
+      if (!requireGoogle && !protectedPath) return serveAsset(request, url, assets);
+      if (!ownerEmail || !env.DB) return json({ error: 'Gym Shuffle is temporarily unavailable.' }, 503);
       try {
-        if (url.pathname === '/api/check-in') return await readCheckIn(request, env, await hashOwner(ownerEmail));
+        const ownerHash = await identityHash(ownerEmail);
+        if (url.pathname === '/api/check-in') return await readCheckIn(request, env, ownerHash);
+        const auth = await googleRoutes(request, env, ownerHash);
+        if (auth) return auth;
+        let principal = await googlePrincipal(request, env, ownerHash);
         const userId = request.headers.get('oai-authenticated-user-id');
-        const visitorEmail = emailText(request.headers.get('oai-authenticated-user-email'));
-        if (!userId || !visitorEmail) return json({ error: 'Sign in to sync workout history.' }, 401);
-        const checkInOwner = visitorEmail === ownerEmail ? await hashOwner(ownerEmail) : null;
-        return await browseWorkouts(request, env, userId, checkInOwner, types, exercises);
+        const visitorEmail = cleanEmail(request.headers.get('oai-authenticated-user-email'));
+        if (!principal && userId && visitorEmail && (!requireGoogle || visitorEmail === ownerEmail)) {
+          principal = { id: userId, isOwner: visitorEmail === ownerEmail, provider: 'chatgpt' };
+        }
+        if (url.pathname === '/sharing') return await manageGoogleSharing(request, env, principal);
+        if (url.pathname === '/api/workouts') {
+          if (!principal) return json({ error: 'Sign in to sync workout history.' }, 401);
+          return await browseWorkouts(request, env, principal, ownerHash, types, exercises);
+        }
+        if (!principal && requireGoogle) {
+          if (url.pathname === '/' || url.pathname === '/index.html') return signInPage();
+          return new Response('Sign-in required', { status: 401 });
+        }
+        return serveAsset(request, url, assets);
       } catch {
         return json({ error: 'Workout sync is temporarily unavailable.' }, 503);
       }

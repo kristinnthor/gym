@@ -73,6 +73,7 @@ async function requestHistory(options) {
 
 export async function syncWorkouts({ pull = false } = {}) {
   let account = await activeAccount();
+  let viewer;
   if (pull || !account) {
     const result = await requestHistory();
     if (result.version !== 1 || !/^[a-f\d]{64}$/i.test(result.account) || !Array.isArray(result.workouts)) {
@@ -88,6 +89,7 @@ export async function syncWorkouts({ pull = false } = {}) {
       });
     }
     account = result.account;
+    viewer = result.viewer;
     await useStore('settings', 'readwrite', store => store.put(account, 'account'));
     await markSynced(result.workouts, account);
   }
@@ -102,4 +104,5 @@ export async function syncWorkouts({ pull = false } = {}) {
     if (result.saved !== record.id) throw new Error('Workout confirmation unavailable.');
     await markSynced([record], account);
   }
+  return viewer;
 }

@@ -12,6 +12,14 @@ For a local frontend preview, serve `dist/` from an HTTP server on localhost. Ru
 
 The Site stores finished workout dates, session type, effort, planned duration, and exercise IDs by signed-in Sites account. The Sunday check-in reads the owner's records through a separate read-only endpoint. Garmin credentials, recovery data, and the reconciliation with Garmin stay on the desktop.
 
+## Google sign-in
+
+The Worker uses Google's authorization-code flow at `https://gym.kristinn.eu/auth/google/callback`. Configure `GYM_GOOGLE_CLIENT_ID` and `GYM_GOOGLE_CLIENT_SECRET` as hosted values. It requests `openid email` and verifies Google's response before creating a signed-in session.
+
+The owner can add Google account addresses in **History → Share access**, then share the app link with those guests. Access and workout history remain separate per account. The app recognizes the owner's existing history across the two sign-in methods.
+
+Keep hosting private during the owner login test. Before enabling direct access for guests, deploy `GYM_GOOGLE_REQUIRED=1` and check that the app returns its sign-in screen and denies unsigned access to workout history. The Sites landing route can then accept unauthenticated requests while the Worker checks invitations and protects the app.
+
 ## Visual assets
 
 The built-in ImageGen tool generated the hero and four illustration sheets. The selected images are in `dist/assets/`. Each exercise tile is cropped to show one move. The app icon uses the same dumbbell mark as the header.
