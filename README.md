@@ -1,14 +1,16 @@
 # Gym Shuffle
 
-Gym Shuffle is a static PWA for beginner-friendly 40-, 50-, and 60-minute gym sessions.
+Gym Shuffle is a PWA for beginner-friendly 40-, 50-, and 60-minute gym sessions.
 
 Choose Balanced, Cardio, Strength, or a two-round CrossFit-style circuit, then choose a duration and effort. Open **Equipment** in **Session setup**, check what is free, and select **Save equipment**. Then select **Shuffle workout**. Every session has a warm-up and cool-down. The app uses available equipment and adds bodyweight alternatives when needed. Select an exercise for a larger illustration and form cues. The workout timer and your choices are saved in the browser.
 
 On a phone, open the hosted site in a regular browser and select **Install app**. In iPhone Safari, use **Share → Add to Home Screen**. Wait for **Available offline** before relying on the app at the gym.
 
-To run it locally, serve `dist/` from an HTTP server on localhost, for example `python -m http.server 4188 --bind 127.0.0.1 --directory dist`. For hosting, publish the directory over HTTPS. Keep the service worker cache version and the versioned stylesheet and module URLs in sync when changing cached files.
+Select **Finish workout** at the end of a session to save it. **History** shows saved workouts and whether they synced to your signed-in account. Workouts saved offline are queued for the next online sync. The **Starred** filter in the exercise library shows your favorites, which are saved on this device.
 
-The generator uses the exercise and duration selections stored on the device. It sends no workout data or Garmin credentials to the hosted site.
+For a local frontend preview, serve `dist/` from an HTTP server on localhost. Run `node build-worker.mjs` to build the Sites Worker, which serves the same frontend and the authenticated history API. The project binds the `DB` database and applies the schema in `drizzle/`. Keep the service worker cache version and versioned module URLs in sync when changing cached files.
+
+The Site stores finished workout dates, session type, effort, planned duration, and exercise IDs by signed-in Sites account. The Sunday check-in reads the owner's records through a separate read-only endpoint. Garmin credentials, recovery data, and the reconciliation with Garmin stay on the desktop.
 
 ## Visual assets
 

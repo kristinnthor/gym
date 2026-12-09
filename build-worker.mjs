@@ -1,0 +1,33 @@
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { dirname, extname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { exercises, sessionTypes } from './dist/workouts.mjs';
+
+const project = dirname(fileURLToPath(import.meta.url));
+const distribution = resolve(project, 'dist');
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+};
+const files = [
+  ...(await readdir(distribution, { withFileTypes: true })).filter(entry => entry.isFile()).map(entry => entry.name),
+  ...(await readdir(resolve(distribution, 'assets'))).map(name => `assets/${name}`),
+];
+const assets = {};
+for (const file of files) {
+  const type = types[extname(file)];
+  if (type) assets[`/${file}`] = [type, (await readFile(resolve(distribution, file))).toString('base64')];
+}
+const worker = await readFile(resolve(project, 'worker/index.mjs'), 'utf8');
+const output = resolve(distribution, 'server');
+await mkdir(output, { recursive: true });
+const exercisesForLog = JSON.stringify(Object.keys(exercises));
+const typesForLog = JSON.stringify(Object.keys(sessionTypes));
+await writeFile(resolve(output, 'index.js'), `${worker}\nexport default gymShuffleWorker(${JSON.stringify(assets)}, ${exercisesForLog}, ${typesForLog});\n`);

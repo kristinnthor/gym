@@ -9,8 +9,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=3">
-  <script type="module" src="./app.mjs?v=3"></script>
+  <link rel="stylesheet" href="./styles.css?v=4">
+  <script type="module" src="./app.mjs?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -23,6 +23,7 @@
       <nav aria-label="Main">
         <a href="#workout" data-tab="workout">Workout</a>
         <a href="#library" data-tab="library">Exercise library</a>
+        <a href="#history" data-tab="history">History</a>
       </nav>
       <button class="install-button" id="install" type="button"><span class="install-icon" aria-hidden="true">↓</span> <span>Install app</span></button>
     </div>
@@ -100,6 +101,16 @@
       <div class="library-grid" id="exercise-library"></div>
       <p class="empty-state" id="empty-library" hidden>No matching exercises. Try another name or equipment.</p>
     </section>
+
+    <section id="history-view" class="library-view history-view" hidden aria-labelledby="history-title">
+      <div class="library-head">
+        <h1 id="history-title" tabindex="-1">Workout history<span>.</span></h1>
+        <p>Finished sessions sync to your signed-in account.</p>
+      </div>
+      <p class="history-status" id="history-status" role="status"></p>
+      <div id="history-list"></div>
+      <p class="empty-state" id="empty-history" hidden>Finished workouts will appear here.</p>
+    </section>
   </main>
 
   <footer class="frame footer"><span>Gym Shuffle</span><span id="footer-offline">Workout planner</span></footer>
@@ -117,6 +128,7 @@
       <div id="session-progress"></div>
       <div id="session-move"></div>
       <div class="timer-controls" id="timer-controls">
+        <p id="session-error" class="block-tip" role="alert" hidden></p>
         <div class="timer-readout">
           <p id="timer-label">Time left in this block</p>
           <span id="timer-value" role="timer" aria-live="off">00:00</span>
@@ -131,6 +143,7 @@
         </div>
       </div>
       <div id="session-done" class="session-completed" hidden>
+        <a class="outline-button history-link" href="#history" id="view-completed-history">View workout history</a>
         <button class="dark-button" type="button" id="finish">Back to workout</button>
       </div>
     </div>

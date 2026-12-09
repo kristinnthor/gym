@@ -1,7 +1,9 @@
+import { historySyncTag, syncWorkouts } from './history.mjs?v=4';
+
 const cachePrefix = 'gym-shuffle-';
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const assets = [
-  './index.html', './styles.css?v=3', './app.mjs?v=3', './workouts.mjs?v=3', './manifest.webmanifest',
+  './index.html', './styles.css?v=4', './app.mjs?v=4', './workouts.mjs?v=4', './history.mjs?v=4', './manifest.webmanifest',
   './assets/hero.jpg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/dm-sans.woff2', './assets/barlow-condensed.woff2',
   './assets/strength-0-0.jpg', './assets/strength-1-0.jpg', './assets/strength-2-0.jpg',
@@ -24,6 +26,10 @@ self.addEventListener('activate', event => {
       keys.filter(key => key.startsWith(cachePrefix) && key !== cacheName).map(key => caches.delete(key)),
     )).then(() => self.clients.claim()),
   );
+});
+
+self.addEventListener('sync', event => {
+  if (event.tag === historySyncTag) event.waitUntil(syncWorkouts());
 });
 
 self.addEventListener('fetch', event => {

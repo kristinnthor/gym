@@ -1,10 +1,12 @@
 import {
   allEquipment, buildWorkout, canSwap, exercises, fitMovesToEquipment, gymEquipment,
   initialMoves, sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=3';
+} from './workouts.mjs?v=4';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=4';
 
 const $ = selector => document.querySelector(selector);
 const key = 'gym-shuffle-workout-v1';
+const starsKey = 'gym-shuffle-stars-v1';
 const durationOptions = [40, 50, 60];
 const effortOptions = ['easy', 'steady'];
 const workoutDialog = $('#session-dialog');
@@ -15,9 +17,13 @@ const tabLinks = document.querySelectorAll('[data-tab]');
 let timerInterval;
 let installPrompt;
 let libraryFilter = 'All';
+let historyRefresh;
+let finishingWorkout = false;
 
 const defaultState = { duration: 40, effort: 'easy', type: 'balanced', ids: initialMoves(), equipment: allEquipment, session: null };
 const state = restore();
+const starred = restoreStars();
+const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Atlantic/Reykjavik' });
 
 function restore() {
   try {
@@ -36,10 +42,22 @@ function restore() {
       || session.remaining > workout[session.index].minutes * 60_000
       || (session.deadline !== null && !Number.isFinite(session.deadline))) {
       saved.session = null;
+    } else {
+      session.workoutId ??= crypto.randomUUID();
+      session.startedAt ??= null;
     }
     return saved;
   } catch {
     return defaultState;
+  }
+}
+
+function restoreStars() {
+  try {
+    const list = JSON.parse(localStorage.getItem(starsKey));
+    return new Set(Array.isArray(list) ? list.filter(id => Object.hasOwn(exercises, id)) : []);
+  } catch {
+    return new Set();
   }
 }
 
@@ -66,6 +84,13 @@ function art(move, { decorative = false, large = false } = {}) {
 
 function moveLabel(move) {
   return `<span class="move-copy"><strong class="move-title">${move.name}</strong><span class="move-meta">${move.equipment} · ${move.group}</span></span>`;
+}
+
+function starButton(id, detailed = false) {
+  const selected = starred.has(id);
+  return `<button class="star-button${detailed ? ' detail-star' : ''}" type="button" data-star="${id}"
+    aria-pressed="${selected}" aria-label="Star ${exercises[id].name}"><span aria-hidden="true">${selected ? '★' : '☆'}</span>
+    ${detailed ? `<span>${selected ? 'Starred' : 'Star exercise'}</span>` : ''}</button>`;
 }
 
 function renderWorkout() {
@@ -118,7 +143,7 @@ function updateWorkout(message) {
   if (message) announce(message);
 }
 
-function detail(move, { item, titleId = 'exercise-name', session = false } = {}) {
+function detail(move, { item, id, titleId = 'exercise-name', session = false } = {}) {
   const equipment = item
     ? `${item.equipment} · ${item.minutes} min · ${item.prescription}`
     : `${move.equipment} · ${move.group}`;
@@ -132,6 +157,7 @@ function detail(move, { item, titleId = 'exercise-name', session = false } = {})
   if (item?.section === 'circuit') tip = 'Use a comfortable pace. Rest for the remainder of the block as needed.';
   return `<h2 id="${titleId}" tabindex="-1">${move.name}</h2>
     <p class="detail-meta">${equipment}</p>
+    ${id ? starButton(id, true) : ''}
     ${art(move, { large: true })}
     <ol class="form-cues">${move.cues.map(cue => `<li>${cue}</li>`).join('')}</ol>
     ${tip ? `<p class="block-tip">${tip}</p>` : ''}
@@ -140,35 +166,115 @@ function detail(move, { item, titleId = 'exercise-name', session = false } = {})
 
 function renderLibrary() {
   const term = $('#exercise-search').value.trim().toLowerCase();
-  const matches = Object.entries(exercises).filter(([, move]) => {
+  const matches = Object.entries(exercises).filter(([id, move]) => {
     const category = move.group === 'Cardio' ? 'Cardio' : 'Strength';
-    return (libraryFilter === 'All' || libraryFilter === category)
+    const matchesFilter = libraryFilter === 'All' || libraryFilter === category || (libraryFilter === 'Starred' && starred.has(id));
+    return matchesFilter
       && `${move.name} ${move.group} ${move.equipment}`.toLowerCase().includes(term);
   });
   $('#exercise-library').innerHTML = matches.map(([id, move]) => `
-    <button class="library-card" type="button" data-exercise="${id}" aria-label="View guide for ${move.name}">
-      ${art(move, { decorative: true })}
-      ${moveLabel(move)}
-    </button>`).join('');
+    <div class="library-tile">
+      <button class="library-card" type="button" data-exercise="${id}" aria-label="View guide for ${move.name}">
+        ${art(move, { decorative: true })}
+        ${moveLabel(move)}
+      </button>
+      ${starButton(id)}
+    </div>`).join('');
   $('#empty-library').hidden = matches.length > 0;
+  $('#empty-library').textContent = libraryFilter === 'Starred' && !term
+    ? 'Star an exercise to save it here for later.'
+    : 'No matching exercises. Try another name or equipment.';
 }
 
-function route(focusHeading = false) {
-  const inLibrary = location.hash === '#library';
-  $('#workout-view').hidden = inLibrary;
-  $('#library-view').hidden = !inLibrary;
-  tabLinks.forEach(link => {
-    if (link.dataset.tab === (inLibrary ? 'library' : 'workout')) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
-  if (focusHeading) {
-    (inLibrary ? $('#library-title') : $('#plan-title')).focus({ preventScroll: true });
-    scrollTo(0, 0);
+function toggleStar(id, inDialog) {
+  if (starred.has(id)) starred.delete(id);
+  else starred.add(id);
+  try {
+    localStorage.setItem(starsKey, JSON.stringify([...starred]));
+    announce(`${exercises[id].name} ${starred.has(id) ? 'starred' : 'removed from starred exercises'}.`);
+  } catch {
+    announce('Could not save stars on this device.');
+  }
+  renderLibrary();
+  if (inDialog) {
+    const previous = exerciseDialog.querySelector('[data-star]');
+    previous.outerHTML = starButton(id, true);
+    exerciseDialog.querySelector('[data-star]').focus({ preventScroll: true });
+  } else {
+    const updated = $('#exercise-library').querySelector(`[data-star="${id}"]`);
+    (updated || $('#library-filters').querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });
   }
 }
 
+function historyCard(workout) {
+  const type = Object.hasOwn(sessionTypes, workout.type) ? sessionTypes[workout.type].label : 'Workout';
+  const completed = new Date(workout.completedAt);
+  const day = dateLabel.format(new Date(workout.startedAt || workout.completedAt));
+  const elapsed = workout.startedAt ? Math.floor((completed - new Date(workout.startedAt)) / 60_000) : null;
+  const elapsedLabel = elapsed >= 1 && elapsed <= 240 ? ` · ${elapsed} min elapsed` : '';
+  const moves = new Map();
+  for (const id of workout.exerciseIds) {
+    if (Object.hasOwn(exercises, id)) moves.set(id, (moves.get(id) || 0) + 1);
+  }
+  return `<details class="history-card">
+    <summary><span><strong>${type}</strong><span class="move-meta">${day} · ${workout.plannedMinutes} min planned${elapsedLabel}</span></span>
+      <span class="history-badge${workout.synced ? '' : ' pending'}">${workout.synced ? 'Synced' : 'Waiting to sync'}</span>
+    </summary>
+    <ul>${[...moves].map(([id, count]) => `<li><button class="text-button" type="button" data-exercise="${id}">${exercises[id].name}</button>${count > 1 ? ` ×${count}` : ''}</li>`).join('')}</ul>
+  </details>`;
+}
+
+async function renderHistory(syncFailed = false) {
+  const workouts = await readWorkouts();
+  workouts.sort((left, right) => right.completedAt.localeCompare(left.completedAt));
+  $('#history-list').innerHTML = workouts.map(historyCard).join('');
+  const pending = workouts.filter(workout => !workout.synced).length;
+  $('#empty-history').hidden = workouts.length > 0 || syncFailed;
+  $('#history-status').textContent = pending
+    ? `${pending} ${pending === 1 ? 'workout waiting' : 'workouts waiting'} to sync. Open Gym Shuffle online to retry.`
+    : syncFailed ? 'Online history is unavailable. Showing workouts saved on this device.' : '';
+}
+
+function refreshHistory() {
+  if (!historyRefresh) {
+    historyRefresh = (async () => {
+      let syncFailed = !navigator.onLine;
+      if (!syncFailed) {
+        try { await syncWorkouts({ pull: true }); }
+        catch { syncFailed = true; }
+      }
+      await renderHistory(syncFailed);
+    })().catch(() => {
+      $('#history-status').textContent = 'Could not open workout history on this device.';
+    }).finally(() => { historyRefresh = null; });
+  }
+  return historyRefresh;
+}
+
+async function scheduleHistorySync() {
+  const registration = await navigator.serviceWorker?.getRegistration();
+  if (registration?.sync) await registration.sync.register(historySyncTag);
+}
+
+function route(focusHeading = false) {
+  const tab = ['#library', '#history'].includes(location.hash) ? location.hash.slice(1) : 'workout';
+  for (const view of ['workout', 'library', 'history']) {
+    $(`#${view}-view`).hidden = tab !== view;
+  }
+  tabLinks.forEach(link => {
+    if (link.dataset.tab === tab) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  if (focusHeading) {
+    $(tab === 'workout' ? '#plan-title' : `#${tab}-title`).focus({ preventScroll: true });
+    scrollTo(0, 0);
+  }
+  if (tab === 'history') refreshHistory();
+}
+
 function initializeSession(index) {
-  state.session = { index, remaining: currentWorkout()[index].minutes * 60_000, deadline: null };
+  const details = state.session || { workoutId: crypto.randomUUID(), startedAt: new Date().toISOString() };
+  state.session = { ...details, index, remaining: currentWorkout()[index].minutes * 60_000, deadline: null };
   persist();
 }
 
@@ -198,7 +304,7 @@ function renderSession() {
   $('#session-done').hidden = Boolean(state.session);
   if (!state.session) {
     $('#session-progress').innerHTML = '';
-    $('#session-move').innerHTML = '<h2 id="session-title" tabindex="-1">Workout complete</h2><p class="block-tip">Nice work getting your session in.</p>';
+    $('#session-move').innerHTML = '<h2 id="session-title" tabindex="-1">Workout saved</h2><p class="block-tip">You can find it in your workout history.</p>';
     return;
   }
   const { index } = state.session;
@@ -212,10 +318,36 @@ function renderSession() {
   renderTime();
 }
 
-function changeStep(index) {
+async function changeStep(index) {
+  if (finishingWorkout) return;
   if (index === currentWorkout().length) {
-    state.session = null;
-    updateWorkout('Workout complete.');
+    finishingWorkout = true;
+    $('#next-step').disabled = true;
+    $('#end-session').disabled = true;
+    $('#session-error').hidden = true;
+    try {
+      await saveWorkout({
+        id: state.session.workoutId,
+        startedAt: state.session.startedAt,
+        completedAt: new Date().toISOString(),
+        type: state.type,
+        effort: state.effort,
+        plannedMinutes: state.duration,
+        exerciseIds: currentWorkout().map(item => item.id),
+      });
+      state.session = null;
+      updateWorkout('Workout saved to this device.');
+      scheduleHistorySync().catch(() => {});
+      refreshHistory();
+    } catch {
+      $('#session-error').textContent = 'Could not save this workout. Try again before closing it.';
+      $('#session-error').hidden = false;
+      return;
+    } finally {
+      finishingWorkout = false;
+      $('#next-step').disabled = false;
+      $('#end-session').disabled = false;
+    }
   } else {
     initializeSession(index);
   }
@@ -284,10 +416,13 @@ document.addEventListener('click', event => {
   const button = event.target.closest('[data-exercise]');
   if (button) {
     const item = 'step' in button.dataset ? currentWorkout()[Number(button.dataset.step)] : null;
-    $('#exercise-detail').innerHTML = detail(exercises[button.dataset.exercise], { item });
+    const id = button.dataset.exercise;
+    $('#exercise-detail').innerHTML = detail(exercises[id], { item, id });
     exerciseDialog.showModal();
     $('#exercise-name').focus({ preventScroll: true });
   }
+  const star = event.target.closest('[data-star]');
+  if (star) toggleStar(star.dataset.star, exerciseDialog.open);
   const close = event.target.closest('[data-close]');
   if (close) close.closest('dialog').close();
 });
@@ -321,6 +456,7 @@ $('#timer-toggle').addEventListener('click', () => {
 $('#next-step').addEventListener('click', () => changeStep(state.session.index + 1));
 $('#previous-step').addEventListener('click', () => changeStep(state.session.index - 1));
 $('#finish').addEventListener('click', () => workoutDialog.close());
+$('#view-completed-history').addEventListener('click', () => workoutDialog.close());
 $('#end-session').addEventListener('click', () => $('#end-dialog').showModal());
 $('#confirm-end').addEventListener('click', () => {
   state.session = null;
@@ -329,7 +465,7 @@ $('#confirm-end').addEventListener('click', () => {
   workoutDialog.close();
 });
 
-$('#library-filters').innerHTML = ['All', 'Strength', 'Cardio'].map(label => `
+$('#library-filters').innerHTML = ['All', 'Strength', 'Cardio', 'Starred'].map(label => `
   <button type="button" aria-pressed="${label === 'All'}" data-filter="${label}">${label}</button>`).join('');
 $('#library-filters').addEventListener('click', event => {
   const button = event.target.closest('[data-filter]');
@@ -342,6 +478,10 @@ $('#library-filters').addEventListener('click', event => {
 });
 $('#exercise-search').addEventListener('input', renderLibrary);
 window.addEventListener('hashchange', () => route(location.hash !== '#main'));
+window.addEventListener('online', refreshHistory);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshHistory();
+});
 
 const standalone = matchMedia('(display-mode: standalone)');
 function updateInstallButton() {
@@ -378,16 +518,17 @@ renderWorkout();
 renderLibrary();
 route();
 updateInstallButton();
+refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v3' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v4' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';
   }
   navigator.serviceWorker.addEventListener('controllerchange', showOfflineReady);
-  navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(showOfflineReady).catch(() => {
+  navigator.serviceWorker.register('./sw.js', { type: 'module' }).then(() => navigator.serviceWorker.ready).then(showOfflineReady).catch(() => {
     $('#footer-offline').textContent = 'Offline setup unavailable';
   });
 }
