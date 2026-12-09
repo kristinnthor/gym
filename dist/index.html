@@ -9,8 +9,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=6">
-  <script type="module" src="./app.mjs?v=6"></script>
+  <link rel="stylesheet" href="./styles.css?v=7">
+  <script type="module" src="./app.mjs?v=7"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -106,13 +106,14 @@
     <section id="history-view" class="library-view history-view" hidden aria-labelledby="history-title">
       <div class="library-head">
         <h1 id="history-title" tabindex="-1">Workout history<span>.</span></h1>
-        <p>Finished sessions sync to your signed-in account.</p>
+        <p id="history-description">Finished sessions sync to your signed-in account.</p>
       </div>
       <p class="history-status" id="history-status" role="status"></p>
       <div id="history-list"></div>
       <p class="empty-state" id="empty-history" hidden>Finished workouts will appear here.</p>
       <div class="history-account" id="history-account">
         <a id="share-access" href="/sharing" hidden>Share access</a>
+        <a id="guest-google" href="/auth/google" hidden>Sign in with Google</a>
         <form id="google-sign-out" method="post" action="/auth/sign-out" hidden><button class="text-button" type="submit">Sign out</button></form>
         <a href="/privacy">Privacy</a>
       </div>

@@ -2,12 +2,14 @@ import {
   allEquipment, bandRunLane, buildWorkout, canSetLoad, canSwap, defaultEquipment, describeBlock,
   exercises, fitMovesToEquipment, gymEquipment, initialMoves, intensityOptions,
   sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=6';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=6';
+} from './workouts.mjs?v=7';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=7';
 
 const $ = selector => document.querySelector(selector);
-const key = 'gym-shuffle-workout-v1';
-const starsKey = 'gym-shuffle-stars-v1';
+const guest = location.pathname === '/guest';
+const storageSuffix = guest ? '-guest' : '';
+const key = `gym-shuffle-workout-v1${storageSuffix}`;
+const starsKey = `gym-shuffle-stars-v1${storageSuffix}`;
 const durationOptions = [40, 50, 60];
 const effortOptions = ['easy', 'steady'];
 const workoutDialog = $('#session-dialog');
@@ -257,19 +259,20 @@ function historyCard(workout) {
   for (const id of workout.exerciseIds) {
     if (Object.hasOwn(exercises, id)) moves.set(id, (moves.get(id) || 0) + 1);
   }
+  const status = guest ? 'Saved on this device' : workout.synced ? 'Synced' : 'Waiting to sync';
   return `<details class="history-card">
     <summary><span><strong>${type}</strong><span class="move-meta">${day} · ${workout.plannedMinutes} min planned${elapsedLabel}</span></span>
-      <span class="history-badge${workout.synced ? '' : ' pending'}">${workout.synced ? 'Synced' : 'Waiting to sync'}</span>
+      <span class="history-badge${guest || workout.synced ? '' : ' pending'}">${status}</span>
     </summary>
     <ul>${[...moves].map(([id, count]) => `<li><button class="text-button" type="button" data-exercise="${id}">${exercises[id].name}</button>${count > 1 ? ` ×${count}` : ''}</li>`).join('')}</ul>
   </details>`;
 }
 
 async function renderHistory(syncFailed = false) {
-  const workouts = await readWorkouts();
+  const workouts = await readWorkouts({ guest });
   workouts.sort((left, right) => right.completedAt.localeCompare(left.completedAt));
   $('#history-list').innerHTML = workouts.map(historyCard).join('');
-  const pending = workouts.filter(workout => !workout.synced).length;
+  const pending = guest ? 0 : workouts.filter(workout => !workout.synced).length;
   $('#empty-history').hidden = workouts.length > 0 || syncFailed;
   $('#history-status').textContent = pending
     ? `${pending} ${pending === 1 ? 'workout waiting' : 'workouts waiting'} to sync. Open Gym Shuffle online to retry.`
@@ -279,8 +282,8 @@ async function renderHistory(syncFailed = false) {
 function refreshHistory() {
   if (!historyRefresh) {
     historyRefresh = (async () => {
-      let syncFailed = !navigator.onLine;
-      if (!syncFailed) {
+      let syncFailed = !guest && !navigator.onLine;
+      if (!guest && !syncFailed) {
         try {
           const viewer = await syncWorkouts({ pull: true });
           $('#share-access').hidden = !viewer?.canManageSharing;
@@ -380,10 +383,10 @@ async function changeStep(index) {
         effort: state.effort,
         plannedMinutes: state.duration,
         exerciseIds: currentWorkout().map(item => item.id),
-      });
+      }, { guest });
       state.session = null;
       updateWorkout('Workout saved to this device.');
-      scheduleHistorySync().catch(() => {});
+      if (!guest) scheduleHistorySync().catch(() => {});
       refreshHistory();
     } catch {
       $('#session-error').textContent = 'Could not save this workout. Try again before closing it.';
@@ -584,6 +587,13 @@ $('#install').addEventListener('click', async () => {
   $('#install-dialog').showModal();
 });
 
+if (guest) {
+  $('link[rel="manifest"]').href = './guest.webmanifest';
+  $('#direct-google').hidden = false;
+  $('#guest-google').hidden = false;
+  $('#history-description').textContent = 'Guest workouts are saved in this browser. Sign in before starting a workout to sync it to your account.';
+}
+
 renderWorkout();
 renderLibrary();
 route();
@@ -592,7 +602,7 @@ refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v6' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v7' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';

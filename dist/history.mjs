@@ -1,5 +1,6 @@
 export const historySyncTag = 'gym-shuffle-workout-history';
 const endpoint = new URL('./api/workouts', import.meta.url);
+const guestAccount = 'guest';
 let database;
 
 function openWorkoutDatabase() {
@@ -42,14 +43,14 @@ function readAllWorkouts() {
   return useStore('workouts', 'readonly', store => store.getAll());
 }
 
-export async function readWorkouts() {
-  const account = await activeAccount();
+export async function readWorkouts({ guest = false } = {}) {
+  const account = guest ? guestAccount : await activeAccount();
   const records = await readAllWorkouts();
   return records.filter(workout => workout.account === (account ?? null));
 }
 
-export async function saveWorkout(workout) {
-  const account = await activeAccount();
+export async function saveWorkout(workout, { guest = false } = {}) {
+  const account = guest ? guestAccount : await activeAccount();
   return useStore('workouts', 'readwrite', store => store.put(storedRecord(workout, account, false)));
 }
 

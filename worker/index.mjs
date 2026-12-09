@@ -7,6 +7,10 @@ const readFields = `
 const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
 const idPattern = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const publicFiles = new Set([
+  '/app.mjs', '/history.mjs', '/workouts.mjs', '/styles.css', '/sw.js',
+  '/manifest.webmanifest', '/guest.webmanifest',
+]);
 
 function json(value, status = 200) {
   return Response.json(value, { status, headers: { 'cache-control': 'no-store' } });
@@ -100,9 +104,8 @@ async function readCheckIn(request, env, ownerHash) {
   return json({ version: 1, workouts: decodeRows(result) });
 }
 
-function serveAsset(request, url, assets) {
+function serveAsset(request, path, assets) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 });
-  const path = url.pathname === '/' ? '/index.html' : url.pathname;
   const asset = Object.hasOwn(assets, path) ? assets[path] : null;
   if (!asset) return new Response('Not found', { status: 404 });
   const [contentType, encoded] = asset;
@@ -120,13 +123,17 @@ export function gymShuffleWorker(assets, exerciseIds, sessionTypes) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
-      const ownerEmail = cleanEmail(env.GYM_SHUFFLE_OWNER_EMAIL);
-      const protectedPath = ['/api/workouts', '/api/check-in', '/sharing', '/privacy'].includes(url.pathname)
-        || url.pathname.startsWith('/auth/');
+      const { pathname } = url;
+      const home = pathname === '/' || pathname === '/index.html';
+      if (pathname === '/guest') return serveAsset(request, '/index.html', assets);
+      if (publicFiles.has(pathname) || pathname.startsWith('/assets/')) return serveAsset(request, pathname, assets);
+      const protectedPath = ['/api/workouts', '/api/check-in', '/sharing', '/privacy'].includes(pathname)
+        || pathname.startsWith('/auth/');
+      if (!home && !protectedPath) return new Response('Not found', { status: 404 });
       const requireGoogle = googleRequired(env);
-      if (url.pathname === '/assets/hero.jpg') return serveAsset(request, url, assets);
-      if (!requireGoogle && !protectedPath) return serveAsset(request, url, assets);
-      if (!ownerEmail || !env.DB) return json({ error: 'Gym Shuffle is temporarily unavailable.' }, 503);
+      if (home && !requireGoogle) return serveAsset(request, '/index.html', assets);
+      const ownerEmail = cleanEmail(env.GYM_SHUFFLE_OWNER_EMAIL);
+      if (!ownerEmail || !env.DB) return home ? homePage() : json({ error: 'Gym Shuffle is temporarily unavailable.' }, 503);
       try {
         const ownerHash = await identityHash(ownerEmail);
         if (url.pathname === '/api/check-in') return await readCheckIn(request, env, ownerHash);
@@ -143,13 +150,11 @@ export function gymShuffleWorker(assets, exerciseIds, sessionTypes) {
           if (!principal) return json({ error: 'Sign in to sync workout history.' }, 401);
           return await browseWorkouts(request, env, principal, ownerHash, types, exercises);
         }
-        if (!principal && requireGoogle) {
-          if (url.pathname === '/' || url.pathname === '/index.html') return homePage();
-          return new Response('Sign-in required', { status: 401 });
-        }
-        return serveAsset(request, url, assets);
+        if (!home) return new Response(null, { status: 405 });
+        if (!principal && requireGoogle) return homePage();
+        return serveAsset(request, '/index.html', assets);
       } catch {
-        return json({ error: 'Workout sync is temporarily unavailable.' }, 503);
+        return home ? homePage() : json({ error: 'Workout sync is temporarily unavailable.' }, 503);
       }
     },
   };

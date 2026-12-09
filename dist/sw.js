@@ -1,9 +1,10 @@
-import { historySyncTag, syncWorkouts } from './history.mjs?v=6';
+import { historySyncTag, syncWorkouts } from './history.mjs?v=7';
 
 const cachePrefix = 'gym-shuffle-';
-const cacheName = `${cachePrefix}v6`;
+const cacheName = `${cachePrefix}v7`;
 const assets = [
-  './index.html', './styles.css?v=6', './app.mjs?v=6', './workouts.mjs?v=6', './history.mjs?v=6', './manifest.webmanifest',
+  './index.html', './guest', './styles.css?v=7', './app.mjs?v=7', './workouts.mjs?v=7', './history.mjs?v=7',
+  './manifest.webmanifest', './guest.webmanifest',
   './assets/hero.jpg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/dm-sans.woff2', './assets/barlow-condensed.woff2',
   './assets/strength-0-0.jpg', './assets/strength-1-0.jpg', './assets/strength-2-0.jpg',
@@ -15,7 +16,9 @@ const assets = [
   './assets/addition-0-0.jpg', './assets/addition-1-0.jpg', './assets/addition-0-1.jpg', './assets/addition-1-1.jpg',
   './assets/conditioning-0-0.jpg', './assets/conditioning-1-0.jpg', './assets/conditioning-0-1.jpg',
 ];
-const home = new URL('./index.html', self.location).href;
+const root = new URL('./', self.location).pathname;
+const home = new URL('./index.html', self.location);
+const guest = new URL('./guest', self.location);
 const assetURLs = new Set(assets.map(path => new URL(path, self.location).href));
 
 self.addEventListener('install', event => {
@@ -36,12 +39,18 @@ self.addEventListener('sync', event => {
 
 self.addEventListener('fetch', event => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  if (request.mode === 'navigate' && request.url.startsWith(self.registration.scope)) {
-    event.respondWith(fetch(request).catch(async () => {
-      const cache = await caches.open(cacheName);
-      return cache.match(home);
-    }));
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate') {
+    const fallback = url.pathname === guest.pathname ? guest
+      : [root, home.pathname].includes(url.pathname) ? home : null;
+    if (!fallback) return;
+    event.respondWith(fetch(request).then(async response => {
+      if (fallback === home && response.ok && !response.redirected) {
+        await caches.open(cacheName).then(cache => cache.put(home, response.clone())).catch(() => {});
+      }
+      return response;
+    }, () => caches.match(fallback, { cacheName })));
   } else if (assetURLs.has(request.url)) {
     event.respondWith(caches.open(cacheName).then(
       async cache => (await cache.match(request)) || fetch(request),

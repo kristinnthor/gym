@@ -67,8 +67,10 @@ function page(title, content, status = 200, { home = false, form = false } = {})
   :focus-visible{outline:3px solid #92a664;outline-offset:4px}
   .home{max-width:820px;margin-top:clamp(1rem,7vh,5rem);padding:clamp(1.5rem,6vw,4rem);border:none;color:#f9faf2;background:linear-gradient(90deg,#171a16 10%,#171a16f5 42%,#171a1650),#171a16 url('/assets/hero.jpg') right center/auto 115% no-repeat}
   .home h1{max-width:12ch;font-size:clamp(2.75rem,7vw,5rem);margin:0 0 .6rem}
-  .home p{max-width:36ch;margin:.75rem 0;color:#e6e8dd}.home .button{margin:.6rem 0}.home a:not(.button){color:inherit;text-underline-offset:.17em}
-  .home .home-links{margin-top:.7rem;font-size:.875rem}
+  .home p{max-width:39ch;margin:.75rem 0;color:#e6e8dd}.home a:not(.button){color:inherit;text-underline-offset:.17em}
+  .home-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0 .7rem}
+  .home .button-secondary{background:#191c17;color:#f9faf2;border-color:#a7ad99}
+  .home .home-links{font-size:.875rem}
   </style><main${home ? ' class="home"' : ''}>${home ? '' : '<div class="brand">Gym Shuffle</div>'}<h1>${title}</h1>${content}</main></html>`;
   return new Response(html, { status, headers: {
     'content-type': 'text/html; charset=utf-8',
@@ -94,16 +96,19 @@ export function isSiteOrigin(request) {
 
 export function homePage() {
   return page('Gym Shuffle', `<p>Build a 40–60 minute gym session from the equipment you have. Follow illustrated guides and save your workouts.</p>
-    <a class="button" href="/auth/google">Sign in with Google</a>
-    <p class="home-links">Use your invited Google account. <a href="/privacy">Privacy</a></p>`, 200, { home: true });
+    <div class="home-actions">
+      <a class="button" href="/guest">Continue as guest</a>
+      <a class="button button-secondary" href="/auth/google">Sign in with Google</a>
+    </div>
+    <p class="home-links">Guest workouts stay on this device. Sign in with your invited Google account to sync. <a href="/privacy">Privacy</a></p>`, 200, { home: true });
 }
 
 export function signInPage(message = 'Use the Google account invited to Gym Shuffle.', status = 200) {
-  return page('Sign in', `<p>${escape(message)}</p><p><a class="button" href="/auth/google">Continue with Google</a></p><p><a href="/privacy">Privacy</a></p>`, status);
+  return page('Sign in', `<p>${escape(message)}</p><p><a class="button" href="/auth/google">Continue with Google</a></p><p><a href="/guest">Continue as guest</a> · <a href="/privacy">Privacy</a></p>`, status);
 }
 
 export function privacyPage() {
-  return page('Privacy', '<p>Gym Shuffle uses your Google account identifier and verified email to sign you in and check whether you have access. The app does not request access to your Google Health, Gmail, or Drive data.</p><p>Finished workouts sync to your account. Each account can view its own training history. Exercise stars, intensity settings and pending offline workouts are saved in your browser. The owner’s Sunday check-in reads the owner’s finished workouts only.</p><p>Ask the person who shared Gym Shuffle with you to remove your access or your workout data.</p><p><a href="/">Gym Shuffle</a></p>');
+  return page('Privacy', '<p>Gym Shuffle uses your Google account identifier and verified email to sign you in and check whether you have access. Google sign-in uses basic account information.</p><p>Guest workouts, exercise stars and intensity settings are saved in your browser. Workouts completed while signed in sync to your account. Each account can view its own training history. The owner’s Sunday check-in reads the owner’s synced workouts only.</p><p>Ask the person who shared Gym Shuffle with you to remove your access or your synced workout data.</p><p><a href="/">Gym Shuffle</a></p>');
 }
 
 export async function googlePrincipal(request, env, ownerHash) {
@@ -228,7 +233,7 @@ export async function googleRoutes(request, env, ownerHash) {
     if (url.pathname === '/auth/sign-out' && request.method === 'POST' && request.headers.get('origin') === origin) {
       const token = cookieValue(request, sessionCookie);
       if (token) await env.DB.prepare('DELETE FROM gym_google_sessions WHERE token_hash = ?').bind(await identityHash(token)).run();
-      return redirect('/auth/sign-in', [cookie(sessionCookie, '', 0)]);
+      return redirect('/', [cookie(sessionCookie, '', 0)]);
     }
   } catch {
     return signInPage('Google sign-in is temporarily unavailable. Try again in a moment.', 503);

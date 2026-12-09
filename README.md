@@ -2,6 +2,8 @@
 
 Gym Shuffle is a PWA for beginner-friendly 40-, 50-, and 60-minute gym sessions.
 
+Select **Continue as guest** on the homepage to use the planner, guides, timer and device-only workout history. Guest workouts and preferences stay in that browser. For account sync, select **Sign in with Google** before starting a workout.
+
 Choose Balanced, Cardio, Strength, or a two-round CrossFit-style circuit, then choose a duration and effort. Open **Equipment** in **Session setup**, check what is free, and select **Save equipment**. Then select **Shuffle workout**. Every session has a warm-up and cool-down. The app uses available equipment and adds bodyweight alternatives when needed. Select an exercise for a larger illustration and form cues. The workout timer and your choices are saved in the browser.
 
 Open an exercise and use **Exercise targets** to set its intensity. The target changes the reps, carry time, intervals, or pace for that movement. For loaded exercises, enter your own weight in kg if you want it shown in the plan. These targets stay on this device and can be edited during a workout. Warm-ups and cool-downs keep their easy pace.
@@ -10,7 +12,7 @@ To include the partner-resisted band run in the circuit shuffle, check both **Ru
 
 On a phone, open the hosted site in a regular browser and select **Install app**. In iPhone Safari, use **Share → Add to Home Screen**. Wait for **Available offline** before relying on the app at the gym.
 
-Select **Finish workout** at the end of a session to save it. **History** shows saved workouts and whether they synced to your signed-in account. Workouts saved offline are queued for the next online sync. The **Starred** filter in the exercise library shows your favorites, which are saved on this device.
+Select **Finish workout** at the end of a session to save it. **History** shows saved workouts and whether they synced to your signed-in account. Signed-in workouts saved offline are queued for the next online sync. The **Starred** filter in the exercise library shows your favorites, which are saved on this device.
 
 For a local frontend preview, serve `dist/` from an HTTP server on localhost. Run `node build-worker.mjs` to build the Sites Worker, which serves the same frontend and the authenticated history API. The project binds the `DB` database and applies the schema in `drizzle/`. Keep the service worker cache version and versioned module URLs in sync when changing cached files.
 
@@ -22,7 +24,7 @@ The Worker uses Google's authorization-code flow at `https://gym.kristinn.eu/aut
 
 The owner can add Google account addresses in **History → Share access**, then share the app link with those guests. Access and workout history remain separate per account. The app recognizes the owner's existing history across the two sign-in methods.
 
-Keep hosting private during the owner login test. Before enabling direct access for guests, deploy `GYM_GOOGLE_REQUIRED=1` and check that the app returns its sign-in screen and denies unsigned access to workout history. The Sites landing route can then accept unauthenticated requests while the Worker checks invitations and protects the app.
+The public landing page links to the guest planner at `/guest`. With `GYM_GOOGLE_REQUIRED=1`, the Worker serves the account planner after sign-in and checks invitations before allowing access to synced history. Guest history uses a separate browser profile.
 
 ## Visual assets
 
