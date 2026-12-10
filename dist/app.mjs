@@ -2,8 +2,8 @@ import {
   allEquipment, bandRunLane, buildWorkout, canSetLoad, canSwap, defaultEquipment, describeBlock,
   exercises, fitMovesToEquipment, gymEquipment, initialMoves, intensityOptions,
   sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=9';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=9';
+} from './workouts.mjs?v=10';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=10';
 
 const $ = selector => document.querySelector(selector);
 const guest = location.pathname === '/guest';
@@ -16,6 +16,9 @@ const workoutDialog = $('#session-dialog');
 const exerciseDialog = $('#exercise-dialog');
 const equipmentDialog = $('#equipment-dialog');
 const endDialog = $('#end-dialog');
+const sessionModes = $('#session-modes');
+const checklistItems = $('#checklist-items');
+const finishChecklist = $('#finish-checklist');
 const typeSelect = $('#session-type');
 const tabLinks = document.querySelectorAll('[data-tab]');
 let timerInterval;
@@ -27,7 +30,7 @@ let pendingShuffle = null;
 
 const defaultState = {
   duration: 40, effort: 'easy', type: 'balanced', ids: initialMoves(), equipment: defaultEquipment,
-  moveSettings: {}, session: null,
+  moveSettings: {}, sessionMode: 'timer', session: null,
 };
 const state = restore();
 const starred = restoreStars();
@@ -38,6 +41,7 @@ function restore() {
     const saved = JSON.parse(localStorage.getItem(key));
     if (!saved || !durationOptions.includes(saved.duration) || !effortOptions.includes(saved.effort)) return defaultState;
     saved.type = Object.hasOwn(sessionTypes, saved.type) ? saved.type : 'balanced';
+    saved.sessionMode = saved.sessionMode === 'checklist' ? 'checklist' : 'timer';
     if (!validMoves(saved.ids, saved.type)) return defaultState;
     saved.equipment = Array.isArray(saved.equipment)
       ? allEquipment.filter(id => saved.equipment.includes(id))
@@ -59,6 +63,9 @@ function restore() {
     } else {
       session.workoutId ??= crypto.randomUUID();
       session.startedAt ??= null;
+      session.completedSteps = Array.isArray(session.completedSteps)
+        ? [...new Set(session.completedSteps.filter(index => Number.isInteger(index) && index >= 0 && index < workout.length))]
+        : Array.from({ length: session.index }, (_, index) => index);
     }
     return saved;
   } catch {
@@ -325,7 +332,7 @@ function route(focusHeading = false) {
 }
 
 function initializeSession(index) {
-  const details = state.session || { workoutId: crypto.randomUUID(), startedAt: new Date().toISOString() };
+  const details = state.session || { workoutId: crypto.randomUUID(), startedAt: new Date().toISOString(), completedSteps: [] };
   state.session = { ...details, index, remaining: currentWorkout()[index].minutes * 60_000, deadline: null };
   persist();
 }
@@ -350,59 +357,118 @@ function renderTime() {
   $('#timer-label').textContent = remaining ? 'Time left in this block' : 'Block complete';
 }
 
+function updateTimerInterval() {
+  clearInterval(timerInterval);
+  if (workoutDialog.open && state.session && state.sessionMode === 'timer') {
+    timerInterval = setInterval(renderTime, 250);
+  }
+}
+
+function renderProgress(label, value, total) {
+  $('#session-progress-label').textContent = label;
+  const progress = $('#session-progress-bar');
+  progress.max = total;
+  progress.value = value;
+}
+
+function renderChecklistProgress(total) {
+  const count = state.session.completedSteps.length;
+  renderProgress(`${count} of ${total} done`, count, total);
+  finishChecklist.disabled = count === 0 || finishingWorkout;
+}
+
+function renderChecklist(workout) {
+  const phases = new Map();
+  for (const [index, item] of workout.entries()) {
+    const { move, phase, phaseLabel } = item;
+    if (!phases.has(phase)) phases.set(phase, { label: phaseLabel, rows: [] });
+    const checked = state.session.completedSteps.includes(index);
+    phases.get(phase).rows.push(`<li class="checklist-row">
+      <button class="checklist-guide" type="button" data-exercise="${item.id}" data-step="${index}" aria-label="View guide for ${move.name}, ${phaseLabel}">
+        <strong>${move.name}</strong><small>${item.prescription}</small>
+      </button>
+      <button class="outline-button exercise-check" type="button" data-check-step="${index}" aria-pressed="${checked}" aria-label="Mark ${move.name} done, ${phaseLabel}"><span aria-hidden="true">✓</span></button>
+    </li>`);
+  }
+  checklistItems.innerHTML = [...phases.values()].map(({ label, rows }) =>
+    `<section class="checklist-phase" aria-label="${label}"><h3>${label}</h3><ul>${rows.join('')}</ul></section>`).join('');
+  renderChecklistProgress(workout.length);
+}
+
+function nextUnfinishedStep(workout) {
+  const { index, completedSteps } = state.session;
+  return workout.findIndex((_, step) => step !== index && !completedSteps.includes(step));
+}
+
 function renderSession() {
-  const workout = currentWorkout();
-  $('#timer-controls').hidden = !state.session;
-  $('#session-done').hidden = Boolean(state.session);
+  const checklist = state.sessionMode === 'checklist';
+  sessionModes.hidden = !state.session;
+  $('#session-progress').hidden = !state.session;
+  $('#session-nav').hidden = !state.session;
+  $('#timer-controls').hidden = !state.session || checklist;
+  $('#session-checklist').hidden = !state.session || !checklist;
+  $('#session-done').hidden = !!state.session;
   if (!state.session) {
-    $('#session-progress').innerHTML = '';
     $('#session-move').innerHTML = '<h2 id="session-title" tabindex="-1">Workout saved</h2><p class="block-tip">You can find it in your workout history.</p>';
+    return;
+  }
+  for (const button of sessionModes.querySelectorAll('[data-session-mode]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.sessionMode === state.sessionMode));
+  }
+  $('#previous-step').hidden = checklist;
+  const workout = currentWorkout();
+  if (checklist) {
+    $('#session-move').innerHTML = '<h2 id="session-title" tabindex="-1">Workout checklist</h2>';
+    renderChecklist(workout);
     return;
   }
   const { index } = state.session;
   const item = workout[index];
-  $('#session-progress').innerHTML = `
-    <p class="session-progress-label">${item.phaseLabel} · Block ${index + 1} of ${workout.length}</p>
-    <progress max="${workout.length}" value="${index + 1}" aria-label="Workout progress"></progress>`;
+  renderProgress(`${item.phaseLabel} · Block ${index + 1} of ${workout.length}`, index + 1, workout.length);
   $('#session-move').innerHTML = detail(item.move, { id: item.id, item, step: index, titleId: 'session-title', session: true });
   $('#previous-step').disabled = index === 0;
-  $('#next-step').textContent = index + 1 === workout.length ? 'Finish workout' : 'Next move';
+  $('#next-step').textContent = nextUnfinishedStep(workout) === -1 ? 'Finish workout' : 'Next move';
   renderTime();
 }
 
-async function changeStep(index) {
-  if (finishingWorkout) return;
-  if (index === currentWorkout().length) {
-    finishingWorkout = true;
-    $('#next-step').disabled = true;
-    $('#end-session').disabled = true;
-    $('#session-error').hidden = true;
-    try {
-      await saveWorkout({
-        id: state.session.workoutId,
-        startedAt: state.session.startedAt,
-        completedAt: new Date().toISOString(),
-        type: state.type,
-        effort: state.effort,
-        plannedMinutes: state.duration,
-        exerciseIds: currentWorkout().map(item => item.id),
-      }, { guest });
-      state.session = null;
-      updateWorkout('Workout saved to this device.');
-      if (!guest) scheduleHistorySync().catch(() => {});
-      refreshHistory();
-    } catch {
-      $('#session-error').textContent = 'Could not save this workout. Try again before closing it.';
-      $('#session-error').hidden = false;
-      return;
-    } finally {
-      finishingWorkout = false;
-      $('#next-step').disabled = false;
-      $('#end-session').disabled = false;
-    }
-  } else {
-    initializeSession(index);
+async function finishWorkout() {
+  if (finishingWorkout || !state.session?.completedSteps.length) return;
+  const { workoutId, startedAt, completedSteps } = state.session;
+  const exerciseIds = currentWorkout().filter((_, index) => completedSteps.includes(index)).map(item => item.id);
+  finishingWorkout = true;
+  const controls = [$('#next-step'), $('#end-session'), finishChecklist];
+  controls.forEach(button => { button.disabled = true; });
+  $('#session-error').hidden = true;
+  try {
+    await saveWorkout({
+      id: workoutId,
+      startedAt,
+      completedAt: new Date().toISOString(),
+      type: state.type,
+      effort: state.effort,
+      plannedMinutes: state.duration,
+      exerciseIds,
+    }, { guest });
+    state.session = null;
+    updateWorkout('Workout saved to this device.');
+    if (!guest) scheduleHistorySync().catch(() => {});
+    refreshHistory();
+  } catch {
+    $('#session-error').textContent = 'Could not save this workout. Try again before closing it.';
+    $('#session-error').hidden = false;
+    return;
+  } finally {
+    finishingWorkout = false;
+    controls.forEach(button => { button.disabled = false; });
   }
+  renderSession();
+  updateTimerInterval();
+  $('#session-title').focus({ preventScroll: true });
+  workoutDialog.scrollTop = 0;
+}
+
+function showSessionStep(index) {
+  initializeSession(index);
   renderSession();
   $('#session-title').focus({ preventScroll: true });
   workoutDialog.scrollTop = 0;
@@ -524,6 +590,42 @@ document.addEventListener('input', event => {
   for (const row of $('#plan').querySelectorAll(`[data-exercise="${id}"]`)) {
     row.querySelector('.move-meta').textContent = blockLabel(workout[Number(row.dataset.step)]);
   }
+  if (workoutDialog.open && state.session && state.sessionMode === 'checklist') {
+    for (const row of checklistItems.querySelectorAll(`[data-exercise="${id}"]`)) {
+      row.querySelector('small').textContent = workout[Number(row.dataset.step)].prescription;
+    }
+  }
+});
+
+sessionModes.addEventListener('click', event => {
+  const mode = event.target.closest('[data-session-mode]')?.dataset.sessionMode;
+  const session = state.session;
+  if (!session || finishingWorkout || !mode || mode === state.sessionMode) return;
+  state.sessionMode = mode;
+  let next = -1;
+  if (mode === 'checklist') {
+    session.remaining = timeRemaining();
+    session.deadline = null;
+  } else if (session.completedSteps.includes(session.index)) {
+    next = nextUnfinishedStep(currentWorkout());
+  }
+  if (next === -1) persist();
+  else initializeSession(next);
+  renderSession();
+  updateTimerInterval();
+});
+
+checklistItems.addEventListener('click', event => {
+  const button = event.target.closest('[data-check-step]');
+  if (!button || !state.session || finishingWorkout) return;
+  const step = Number(button.dataset.checkStep);
+  const checked = new Set(state.session.completedSteps);
+  if (checked.has(step)) checked.delete(step);
+  else checked.add(step);
+  state.session.completedSteps = [...checked];
+  persist();
+  button.setAttribute('aria-pressed', String(checked.has(step)));
+  renderChecklistProgress(currentWorkout().length);
 });
 
 function openWorkout() {
@@ -532,7 +634,7 @@ function openWorkout() {
   renderSession();
   workoutDialog.showModal();
   $('#session-title').focus({ preventScroll: true });
-  timerInterval = setInterval(renderTime, 250);
+  updateTimerInterval();
 }
 
 $('#start-workout').addEventListener('click', openWorkout);
@@ -544,6 +646,7 @@ workoutDialog.addEventListener('close', () => {
 });
 
 $('#timer-toggle').addEventListener('click', () => {
+  if (!state.session || finishingWorkout) return;
   const { index, deadline, remaining } = state.session;
   if (deadline !== null) {
     state.session.remaining = timeRemaining();
@@ -555,8 +658,22 @@ $('#timer-toggle').addEventListener('click', () => {
   renderTime();
 });
 
-$('#next-step').addEventListener('click', () => changeStep(state.session.index + 1));
-$('#previous-step').addEventListener('click', () => changeStep(state.session.index - 1));
+$('#next-step').addEventListener('click', () => {
+  if (!state.session || finishingWorkout) return;
+  const { index, completedSteps } = state.session;
+  if (!completedSteps.includes(index)) completedSteps.push(index);
+  const next = nextUnfinishedStep(currentWorkout());
+  if (next === -1) {
+    persist();
+    finishWorkout();
+  } else {
+    showSessionStep(next);
+  }
+});
+$('#previous-step').addEventListener('click', () => {
+  if (state.session?.index > 0 && !finishingWorkout) showSessionStep(state.session.index - 1);
+});
+finishChecklist.addEventListener('click', finishWorkout);
 $('#finish').addEventListener('click', () => workoutDialog.close());
 $('#view-completed-history').addEventListener('click', () => workoutDialog.close());
 $('#end-session').addEventListener('click', () => requestEndWorkout());
@@ -634,7 +751,7 @@ refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v9' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v10' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';

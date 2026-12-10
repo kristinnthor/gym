@@ -9,8 +9,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=9">
-  <script type="module" src="./app.mjs?v=9"></script>
+  <link rel="stylesheet" href="./styles.css?v=10">
+  <script type="module" src="./app.mjs?v=10"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -135,11 +135,18 @@
   </dialog>
   <dialog id="session-dialog" aria-labelledby="session-title">
     <div class="dialog-shell session-shell">
-      <button class="icon-button close-button" type="button" data-close aria-label="Close workout timer">×</button>
-      <div id="session-progress"></div>
+      <button class="icon-button close-button" type="button" data-close aria-label="Close workout">×</button>
+      <div class="session-modes" id="session-modes" role="group" aria-label="Workout mode">
+        <button class="outline-button" type="button" data-session-mode="timer" aria-pressed="true">Timer</button>
+        <button class="outline-button" type="button" data-session-mode="checklist" aria-pressed="false">Check off</button>
+      </div>
+      <div id="session-progress">
+        <p class="session-progress-label" id="session-progress-label" aria-live="polite"></p>
+        <progress id="session-progress-bar" max="1" value="0" aria-label="Workout progress"></progress>
+      </div>
       <div id="session-move"></div>
+      <p id="session-error" class="block-tip" role="alert" hidden></p>
       <div class="timer-controls" id="timer-controls">
-        <p id="session-error" class="block-tip" role="alert" hidden></p>
         <div class="timer-readout">
           <p id="timer-label">Time left in this block</p>
           <span id="timer-value" role="timer" aria-live="off">00:00</span>
@@ -148,10 +155,15 @@
           <button class="outline-button" id="timer-toggle" type="button">Start timer</button>
           <button class="dark-button" id="next-step" type="button">Next move</button>
         </div>
-        <div class="session-nav">
-          <button class="text-button" id="previous-step" type="button">Previous move</button>
-          <button class="text-button" id="end-session" type="button">End workout</button>
-        </div>
+      </div>
+      <div id="session-checklist" hidden>
+        <p class="block-tip">Tap the checkmark after each move. Finish workout saves the moves you checked off.</p>
+        <div id="checklist-items"></div>
+        <button class="dark-button" id="finish-checklist" type="button" disabled>Finish workout</button>
+      </div>
+      <div class="session-nav" id="session-nav">
+        <button class="text-button" id="previous-step" type="button">Previous move</button>
+        <button class="text-button" id="end-session" type="button">End workout</button>
       </div>
       <div id="session-done" class="session-completed" hidden>
         <a class="outline-button history-link" href="#history" id="view-completed-history">View workout history</a>

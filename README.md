@@ -10,6 +10,8 @@ Open an exercise and use **Exercise targets** to set its intensity. The target c
 
 If you leave the timer with a workout in progress, select **Resume workout** at the top of the planner to pick up where you left off. **Shuffle workout** asks before replacing the unfinished session.
 
+Select **Check off** in the workout to train at your own pace. Tap the checkmark beside each completed move and tap it again to undo. You can switch back to **Timer** during the workout. **Finish workout** saves the checked moves, including any blocks you advanced through in Timer mode.
+
 To include the partner-resisted band run in the circuit shuffle, check both **Running belt and resistance band** and **Partner and clear 30 m lane** in **Equipment**. The partner and lane checkbox requires a separate selection.
 
 On a phone, open the hosted site in a regular browser and select **Install app**. In iPhone Safari, use **Share → Add to Home Screen**. Wait for **Available offline** before relying on the app at the gym.
