@@ -1,9 +1,9 @@
-import { historySyncTag, syncWorkouts } from './history.mjs?v=8';
+import { historySyncTag, syncWorkouts } from './history.mjs?v=9';
 
 const cachePrefix = 'gym-shuffle-';
-const cacheName = `${cachePrefix}v8`;
+const cacheName = `${cachePrefix}v9`;
 const assets = [
-  './index.html', './guest', './styles.css?v=8', './app.mjs?v=8', './workouts.mjs?v=8', './history.mjs?v=8',
+  './index.html', './guest', './styles.css?v=9', './app.mjs?v=9', './workouts.mjs?v=9', './history.mjs?v=9',
   './manifest.webmanifest', './guest.webmanifest',
   './assets/hero.jpg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/dm-sans.woff2', './assets/barlow-condensed.woff2',
@@ -15,6 +15,7 @@ const assets = [
   './assets/fallback-0-0.jpg', './assets/fallback-1-0.jpg', './assets/fallback-0-1.jpg', './assets/fallback-1-1.jpg',
   './assets/addition-0-0.jpg', './assets/addition-1-0.jpg', './assets/addition-0-1.jpg', './assets/addition-1-1.jpg',
   './assets/conditioning-0-0.jpg', './assets/conditioning-1-0.jpg', './assets/conditioning-0-1.jpg',
+  './assets/plank-0-0.jpg',
 ];
 const root = new URL('./', self.location).pathname;
 const home = new URL('./index.html', self.location);

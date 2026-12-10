@@ -1,6 +1,6 @@
 # Gym Shuffle
 
-Gym Shuffle is a PWA for beginner-friendly 40-, 50-, and 60-minute gym sessions.
+Gym Shuffle is a PWA for beginner-friendly 40-, 50-, and 60-minute gym sessions. [Open Gym Shuffle](https://gym.kristinn.eu/).
 
 Select **Continue as guest** on the homepage to use the planner, guides, timer and device-only workout history. Guest workouts and preferences stay in that browser. For account sync, select **Sign in with Google** before starting a workout.
 
@@ -30,9 +30,13 @@ The public landing page links to the guest planner at `/guest`. With `GYM_GOOGLE
 
 ## Visual assets
 
-The built-in ImageGen tool generated the hero and six illustration sheets. The selected images are in `dist/assets/`. Each exercise tile is cropped to show one move. The app icon uses the same dumbbell mark as the header.
+The built-in ImageGen tool generated the hero and exercise illustrations in `dist/assets/`. The app icon uses the same dumbbell mark as the header.
 
 ### ImageGen prompts
+
+**Forearm plank**
+
+Landscape 3:2 single image for the Gym Shuffle illustrated exercise guide. Show one adult holding a forearm plank in a full-body side or slight three-quarter side view, facing left. Both FOREARMS pressed into the floor with hands relaxed and elbows directly under shoulders, both knees lifted, toes on the floor. The body forms one straight shallow diagonal from shoulders through hips to heels, no elevated hips and no sag. Neck neutral looking down just in front of hands. Show the entire person from head to toes clearly and centrally with generous margins all around, on a thin dark exercise mat. Realistic gym technique, understated editorial photographic 3D illustration, dark charcoal gym top, black training shorts and muted olive athletic shoes, soft shadows and seamless warm light gray studio background (#e8e7e1). No lettering, arrows, logos, numbers, borders, second figure, or extra objects.
 
 **Gym equipment hero**
 

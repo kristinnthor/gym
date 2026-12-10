@@ -133,6 +133,17 @@ export const exercises = {
       'Return and swap sides. Shorten the reach or tap your heel down if your back arches.',
     ],
   },
+  plank: {
+    name: 'Forearm plank', aliases: ['Planki'], group: 'Core', equipment: 'Floor space', art: ['plank', 0, 0],
+    optionalMat: true,
+    alt: 'The athlete supports themselves on their forearms and toes in a straight line from shoulders to heels.',
+    dose: '10–20 sec hold', seconds: [10, 20, 30],
+    cues: [
+      'Set your elbows under your shoulders with both forearms on the floor. Step back onto your toes.',
+      'Brace gently and keep your shoulders, hips and heels in one line. Breathe steadily through the hold.',
+      'Use a shorter hold or lower your knees to the floor if your hips start to sag.',
+    ],
+  },
   bike: {
     name: 'Stationary bike', group: 'Cardio', equipment: 'Trainer bike', art: ['cardio', 0, 0],
     requires: [['bike']],
@@ -295,7 +306,7 @@ const options = {
   hinge: { moves: ['kettlebell-deadlift', 'glute-bridge'] },
   pull: { moves: ['trx-row', 'dumbbell-row'], fallback: 'prone-w' },
   push: { moves: ['floor-press', 'incline-pushup', 'barbell-bench-press'], fallback: 'wall-pushup' },
-  core: { moves: ['suitcase-carry', 'dead-bug', 'farmers-carry', 'ab-wheel-rollout'] },
+  core: { moves: ['suitcase-carry', 'dead-bug', 'farmers-carry', 'ab-wheel-rollout', 'plank'] },
   cardio: { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope'], fallback: 'easy-march' },
   'circuit-cardio': { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope', 'partner-band-run'], fallback: 'easy-march' },
   cooldown: { moves: ['bike', 'treadmill'], fallback: 'easy-march' },

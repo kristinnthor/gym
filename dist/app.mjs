@@ -2,8 +2,8 @@ import {
   allEquipment, bandRunLane, buildWorkout, canSetLoad, canSwap, defaultEquipment, describeBlock,
   exercises, fitMovesToEquipment, gymEquipment, initialMoves, intensityOptions,
   sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=8';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=8';
+} from './workouts.mjs?v=9';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=9';
 
 const $ = selector => document.querySelector(selector);
 const guest = location.pathname === '/guest';
@@ -634,7 +634,7 @@ refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v8' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v9' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';
