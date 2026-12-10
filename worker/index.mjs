@@ -1,4 +1,4 @@
-import { cleanEmail, googleEnabled, googlePrincipal, googleRequired, googleRoutes, homePage, identityHash, isSiteOrigin, manageGoogleSharing, ownerProfile } from './google-auth.mjs';
+import { cleanEmail, googleEnabled, googlePrincipal, googleRequired, googleRoutes, homePage, identityHash, isSiteOrigin, manageGoogleAccounts, ownerProfile } from './google-auth.mjs';
 
 const readFields = `
   workout_id AS id, started_at AS startedAt, completed_at AS completedAt,
@@ -145,7 +145,7 @@ export function gymShuffleWorker(assets, exerciseIds, sessionTypes) {
         if (!principal && userId && visitorEmail && (!requireGoogle || visitorEmail === ownerEmail)) {
           principal = { id: userId, isOwner: visitorEmail === ownerEmail, provider: 'chatgpt' };
         }
-        if (url.pathname === '/sharing') return await manageGoogleSharing(request, env, principal);
+        if (url.pathname === '/sharing') return await manageGoogleAccounts(request, env, principal, ownerHash);
         if (url.pathname === '/api/workouts') {
           if (!principal) return json({ error: 'Sign in to sync workout history.' }, 401);
           return await browseWorkouts(request, env, principal, ownerHash, types, exercises);

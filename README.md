@@ -26,9 +26,9 @@ The Site stores finished workout dates, session type, effort, planned duration, 
 
 The Worker uses Google's authorization-code flow at `https://gym.kristinn.eu/auth/google/callback`. Configure `GYM_GOOGLE_CLIENT_ID` and `GYM_GOOGLE_CLIENT_SECRET` as hosted values. It requests `openid email` and verifies Google's response before creating a signed-in session.
 
-The owner can add Google account addresses in **History → Share access**, then share the app link with those guests. Access and workout history remain separate per account. The app recognizes the owner's existing history across the two sign-in methods.
+Anyone with a Google account can sign in. From **History → Manage access**, the owner can revoke an account's access and end its active sessions, or restore access so the person can sign in again. Gym Shuffle stores workouts separately for each account and recognizes the owner's existing history across the two sign-in methods.
 
-The public landing page links to the guest planner at `/guest`. With `GYM_GOOGLE_REQUIRED=1`, the Worker serves the account planner after sign-in and checks invitations before allowing access to synced history. Guest history uses a separate browser profile.
+The public landing page links to the guest planner at `/guest`. With `GYM_GOOGLE_REQUIRED=1`, the Worker serves the account planner after sign-in and checks account access before serving synced history. Guest history uses a separate browser profile.
 
 ## Visual assets
 
