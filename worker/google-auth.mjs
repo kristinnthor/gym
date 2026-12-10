@@ -57,9 +57,31 @@ function escape(value) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 }
 
+export function socialPreviewMetadata(path) {
+  const description = 'Shuffle a 40–60 minute gym workout and follow illustrated exercise guides.';
+  const image = `${origin}/assets/social-card.jpg`;
+  const alt = 'Gym Shuffle wordmark beside dumbbells and a kettlebell.';
+  return `
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gym Shuffle">
+  <meta property="og:title" content="Gym Shuffle">
+  <meta property="og:description" content="${description}">
+  <meta property="og:url" content="${new URL(path, origin).href}">
+  <meta property="og:image" content="${image}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${alt}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gym Shuffle">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${image}">
+  <meta name="twitter:image:alt" content="${alt}">`;
+}
+
 function page(title, content, status = 200, { home = false, form = false } = {}) {
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${home ? title : `${title} · Gym Shuffle`}</title><style>
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${home ? title : `${title} · Gym Shuffle`}</title>${home ? socialPreviewMetadata('/') : ''}<style>
   :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:clamp(1rem,6vw,3.5rem);background:#f5f5ef;color:#191b17;font:16px/1.5 system-ui,sans-serif}
   main{max-width:620px;margin:8vh auto 0;padding:clamp(1.1rem,5vw,2rem);background:#fff;border:1px solid #dedfd6;border-radius:1rem}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1;margin:.65rem 0;letter-spacing:-.05em}
   .brand{font-weight:800;color:#364421}.button,button{display:inline-flex;align-items:center;min-height:44px;padding:.6rem .8rem;border-radius:.55rem;background:#d8f66d;border:1px solid #bfd665;color:#19200e;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}
@@ -71,7 +93,7 @@ function page(title, content, status = 200, { home = false, form = false } = {})
   .home-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0 .7rem}
   .home .button-secondary{background:#191c17;color:#f9faf2;border-color:#a7ad99}
   .home .home-links{font-size:.875rem}
-  </style><main${home ? ' class="home"' : ''}>${home ? '' : '<div class="brand">Gym Shuffle</div>'}<h1>${title}</h1>${content}</main></html>`;
+  </style></head><body><main${home ? ' class="home"' : ''}>${home ? '' : '<div class="brand">Gym Shuffle</div>'}<h1>${title}</h1>${content}</main></body></html>`;
   return new Response(html, { status, headers: {
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',

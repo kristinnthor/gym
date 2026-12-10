@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exercises, sessionTypes } from './dist/workouts.mjs';
+import { socialPreviewMetadata } from './worker/google-auth.mjs';
 
 const project = dirname(fileURLToPath(import.meta.url));
 const distribution = resolve(project, 'dist');
@@ -23,7 +24,18 @@ const files = [
 const assets = {};
 for (const file of files) {
   const type = types[extname(file)];
-  if (type) assets[`/${file}`] = [type, (await readFile(resolve(distribution, file))).toString('base64')];
+  if (!type) continue;
+  const contents = await readFile(resolve(distribution, file));
+  if (file === 'index.html') {
+    const template = contents.toString('utf8');
+    const encodePage = path => Buffer.from(
+      template.replace('<!-- social preview metadata -->', socialPreviewMetadata(path)),
+    ).toString('base64');
+    assets['/index.html'] = [type, encodePage('/')];
+    assets['/guest'] = [type, encodePage('/guest')];
+  } else {
+    assets[`/${file}`] = [type, contents.toString('base64')];
+  }
 }
 const google = await readFile(resolve(project, 'worker/google-auth.mjs'), 'utf8');
 const worker = (await readFile(resolve(project, 'worker/index.mjs'), 'utf8'))

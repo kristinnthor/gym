@@ -109,7 +109,7 @@ function serveAsset(request, path, assets) {
   const asset = Object.hasOwn(assets, path) ? assets[path] : null;
   if (!asset) return new Response('Not found', { status: 404 });
   const [contentType, encoded] = asset;
-  const cacheControl = path === '/index.html' || path === '/sw.js'
+  const cacheControl = contentType.startsWith('text/html') || path === '/sw.js'
     ? 'no-cache'
     : 'private, max-age=3600';
   return new Response(request.method === 'HEAD' ? null : Uint8Array.from(atob(encoded), char => char.charCodeAt(0)), {
@@ -125,7 +125,7 @@ export function gymShuffleWorker(assets, exerciseIds, sessionTypes) {
       const url = new URL(request.url);
       const { pathname } = url;
       const home = pathname === '/' || pathname === '/index.html';
-      if (pathname === '/guest') return serveAsset(request, '/index.html', assets);
+      if (pathname === '/guest') return serveAsset(request, pathname, assets);
       if (publicFiles.has(pathname) || pathname.startsWith('/assets/')) return serveAsset(request, pathname, assets);
       const protectedPath = ['/api/workouts', '/api/check-in', '/sharing', '/privacy'].includes(pathname)
         || pathname.startsWith('/auth/');

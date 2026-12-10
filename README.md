@@ -32,9 +32,13 @@ The public landing page links to the guest planner at `/guest`. With `GYM_GOOGLE
 
 ## Visual assets
 
-The built-in ImageGen tool generated the hero and exercise illustrations in `dist/assets/`. The app icon uses the same dumbbell mark as the header.
+The built-in ImageGen tool generated the hero, exercise illustrations, and 1200 × 630 link preview at `dist/assets/social-card.jpg`. The app icon uses the same dumbbell mark as the header.
 
 ### ImageGen prompts
+
+**Social link preview**
+
+Create one polished 1.91:1 wide landscape Open Graph link-preview image for the fitness app Gym Shuffle. Exact visible text: 'GYM SHUFFLE', stacked as 'GYM' on the first line and 'SHUFFLE' on the second, very large bold condensed clean athletic editorial display type, title in warm white. No other text, numbers or letters. Left-middle half is a calm charcoal backdrop with the brand title and one small electric lime (#D8F66D) dumbbell icon or angled dumbbell mark above it. Right half is a crisp realistic editorial gym equipment still life of two black hex dumbbells, a matte charcoal kettlebell, and a loosely coiled black suspension strap with a small lime accent, on matte black rubber gym flooring. Soft directional studio light, dark tonal gradient, strong readable contrast, precise and restrained premium brand aesthetic. Balance the wordmark and equipment. Keep the entire wordmark, icon and main equipment inside the central 72% of the image height and with wide left/right safe margins, so a 1200x630 center crop and a link thumbnail both read clearly. Crisp type that feels integrated into the layout. No border, human subjects, website screenshot, gradients of colored light, logos from other brands, extra copy, stickers, watermarks or badges.
 
 **Forearm plank**
 
