@@ -34,17 +34,13 @@ The public landing page links to the guest planner at `/guest`. With `GYM_GOOGLE
 
 ## Visual assets
 
-The built-in ImageGen tool generated the hero, exercise illustrations, and 1200 × 630 link preview at `dist/assets/social-card.jpg`. The app icon uses the same dumbbell mark as the header.
+The Home exercise guides and forearm plank use simple drawings in `dist/assets/`. The built-in ImageGen tool generated the hero, the other exercise illustrations, and the 1200 × 630 link preview at `dist/assets/social-card.jpg`. The app icon uses the same dumbbell mark as the header.
 
 ### ImageGen prompts
 
 **Social link preview**
 
 Create one polished 1.91:1 wide landscape Open Graph link-preview image for the fitness app Gym Shuffle. Exact visible text: 'GYM SHUFFLE', stacked as 'GYM' on the first line and 'SHUFFLE' on the second, very large bold condensed clean athletic editorial display type, title in warm white. No other text, numbers or letters. Left-middle half is a calm charcoal backdrop with the brand title and one small electric lime (#D8F66D) dumbbell icon or angled dumbbell mark above it. Right half is a crisp realistic editorial gym equipment still life of two black hex dumbbells, a matte charcoal kettlebell, and a loosely coiled black suspension strap with a small lime accent, on matte black rubber gym flooring. Soft directional studio light, dark tonal gradient, strong readable contrast, precise and restrained premium brand aesthetic. Balance the wordmark and equipment. Keep the entire wordmark, icon and main equipment inside the central 72% of the image height and with wide left/right safe margins, so a 1200x630 center crop and a link thumbnail both read clearly. Crisp type that feels integrated into the layout. No border, human subjects, website screenshot, gradients of colored light, logos from other brands, extra copy, stickers, watermarks or badges.
-
-**Forearm plank**
-
-Landscape 3:2 single image for the Gym Shuffle illustrated exercise guide. Show one adult holding a forearm plank in a full-body side or slight three-quarter side view, facing left. Both FOREARMS pressed into the floor with hands relaxed and elbows directly under shoulders, both knees lifted, toes on the floor. The body forms one straight shallow diagonal from shoulders through hips to heels, no elevated hips and no sag. Neck neutral looking down just in front of hands. Show the entire person from head to toes clearly and centrally with generous margins all around, on a thin dark exercise mat. Realistic gym technique, understated editorial photographic 3D illustration, dark charcoal gym top, black training shorts and muted olive athletic shoes, soft shadows and seamless warm light gray studio background (#e8e7e1). No lettering, arrows, logos, numbers, borders, second figure, or extra objects.
 
 **Gym equipment hero**
 

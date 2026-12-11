@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+  <title>Forearm plank</title>
+  <rect width="480" height="320" fill="#e8e7e1"/>
+  <rect x="79" y="252" width="334" height="9" rx="4.5" fill="#a9b39a"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Far limbs show the two forearms and two grounded toes -->
+    <path d="M166 155v91h-52M261 176l67 17 60 16-10 36" stroke="#788675" stroke-width="15"/>
+    <path d="M155 154l107 24" stroke="#43553d" stroke-width="38"/>
+    <path d="M261 178l67 15 58 15" stroke="#283629" stroke-width="22"/>
+    <path d="M387 208l9 10-23 29M153 159v86h-47" stroke="#283629" stroke-width="16"/>
+  </g>
+  <circle cx="121" cy="139" r="20" fill="#283629"/>
+</svg>

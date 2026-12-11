@@ -135,7 +135,7 @@ export const exercises = {
     ],
   },
   plank: {
-    name: 'Forearm plank', aliases: ['Planki'], group: 'Core', equipment: 'Floor space', art: ['plank', 0, 0],
+    name: 'Forearm plank', aliases: ['Planki'], group: 'Core', equipment: 'Floor space', image: 'forearm-plank.svg',
     optionalMat: true,
     alt: 'The athlete supports themselves on their forearms and toes in a straight line from shoulders to heels.',
     dose: '10–20 sec hold', seconds: [10, 20, 30],
