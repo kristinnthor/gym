@@ -1,9 +1,9 @@
-import { historySyncTag, syncWorkouts } from './history.mjs?v=15';
+import { historySyncTag, syncWorkouts } from './history.mjs?v=16';
 
 const cachePrefix = 'gym-shuffle-';
-const cacheName = `${cachePrefix}v15`;
+const cacheName = `${cachePrefix}v16`;
 const assets = [
-  './index.html', './guest', './styles.css?v=15', './app.mjs?v=15', './workouts.mjs?v=15', './history.mjs?v=15',
+  './index.html', './guest', './styles.css?v=16', './app.mjs?v=16', './workouts.mjs?v=16', './history.mjs?v=16',
   './manifest.webmanifest', './guest.webmanifest',
   './assets/hero.jpg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/dm-sans.woff2', './assets/barlow-condensed.woff2',
@@ -15,15 +15,15 @@ const assets = [
   './assets/fallback-0-0.jpg', './assets/fallback-1-0.jpg', './assets/fallback-0-1.jpg', './assets/fallback-1-1.jpg',
   './assets/addition-0-0.jpg', './assets/addition-1-0.jpg', './assets/addition-0-1.jpg', './assets/addition-1-1.jpg',
   './assets/conditioning-0-0.jpg', './assets/conditioning-1-0.jpg', './assets/conditioning-0-1.jpg',
-  './assets/forearm-plank.svg?v=15',
-  './assets/home-pushup.svg?v=15',
-  './assets/home-crunch.svg?v=15',
-  './assets/home-planks.svg?v=15',
-  './assets/home-trx-curl.svg?v=15',
-  './assets/home-kb-swing.svg?v=15',
-  './assets/home-kb-squat.svg?v=15',
-  './assets/home-kb-row.svg?v=15',
-  './assets/home-kb-press.svg?v=15',
+  './assets/plank-0-0.jpg?v=16',
+  './assets/home-pushup.jpg?v=16',
+  './assets/home-crunch.jpg?v=16',
+  './assets/home-planks.jpg?v=16',
+  './assets/home-trx-curl.jpg?v=16',
+  './assets/home-kb-swing.jpg?v=16',
+  './assets/home-kb-squat.jpg?v=16',
+  './assets/home-kb-row.jpg?v=16',
+  './assets/home-kb-press.jpg?v=16',
 ];
 const root = new URL('./', self.location).pathname;
 const home = new URL('./index.html', self.location);

@@ -135,7 +135,7 @@ export const exercises = {
     ],
   },
   plank: {
-    name: 'Forearm plank', aliases: ['Planki'], group: 'Core', equipment: 'Floor space', image: 'forearm-plank.svg',
+    name: 'Forearm plank', aliases: ['Planki'], group: 'Core', equipment: 'Floor space', image: 'plank-0-0.jpg',
     optionalMat: true,
     alt: 'The athlete supports themselves on their forearms and toes in a straight line from shoulders to heels.',
     dose: '10–20 sec hold', seconds: [10, 20, 30],
@@ -147,7 +147,7 @@ export const exercises = {
   },
   'floor-pushup': {
     name: 'Push-up', aliases: ['Armbeygjur', 'Armbegjur'], group: 'Push', equipment: 'Floor space',
-    image: 'home-pushup.svg', alt: 'A person lowers their chest toward the floor with hips and shoulders in line.',
+    image: 'home-pushup.jpg', alt: 'A person lowers their chest toward the floor with hips and shoulders in line.',
     dose: '5–8 reps', reps: [4, 6, 8],
     cues: [
       'Put your hands slightly wider than your shoulders. Keep your body long from shoulders to heels.',
@@ -157,7 +157,7 @@ export const exercises = {
   },
   crunch: {
     name: 'Abdominal crunch', aliases: ['Magaæfing', 'Magakreppa'], group: 'Core', equipment: 'Floor space',
-    image: 'home-crunch.svg', alt: 'A person with bent knees lifts only their head and shoulders from the floor.',
+    image: 'home-crunch.jpg', alt: 'A person with bent knees lifts only their head and shoulders from the floor.',
     optionalMat: true, dose: '6–10 reps', reps: [6, 8, 10],
     cues: [
       'Lie on your back with knees bent and feet flat. Rest your hands on your thighs.',
@@ -167,7 +167,7 @@ export const exercises = {
   },
   'plank-sequence': {
     name: 'Three-way plank', aliases: ['Hliðarbrú og planki', 'Hliðar brú', 'Hliðarplanki', 'Side plank'], group: 'Core',
-    equipment: 'Floor space', optionalMat: true, image: 'home-planks.svg',
+    equipment: 'Floor space', optionalMat: true, image: 'home-planks.jpg',
     alt: 'Three panels show a right side plank, a left side plank, and a front forearm plank in sequence.',
     seconds: [10, 15, 20], positions: ['right side', 'left side', 'front'],
     cues: [
@@ -178,7 +178,7 @@ export const exercises = {
   },
   'trx-curl': {
     name: 'TRX biceps curl', aliases: ['TRX tvíhöfðakreppa', 'TRX bicep'], group: 'Arms', equipment: 'Suspension straps',
-    image: 'home-trx-curl.svg', requires: [['trx']], dose: '6–10 reps', reps: [6, 8, 10],
+    image: 'home-trx-curl.jpg', requires: [['trx']], dose: '6–10 reps', reps: [6, 8, 10],
     alt: 'Facing the anchor, a person leans back and bends their elbows to bring the strap handles toward their temples.',
     cues: [
       'Check and test a secure anchor before leaning back. Face it with palms up and keep your body in one line.',
@@ -188,7 +188,7 @@ export const exercises = {
   },
   'kb-swing': {
     name: 'Two-hand kettlebell swing', aliases: ['Ketilbjöllusveiflur', 'Ketilbjöllu sveiflur'], group: 'Hinge', equipment: 'Kettlebell',
-    image: 'home-kb-swing.svg', requires: [['kettlebells']], dose: '5–8 reps', reps: [5, 6, 8], load: 'kettlebell weight',
+    image: 'home-kb-swing.jpg', requires: [['kettlebells']], dose: '5–8 reps', reps: [5, 6, 8], load: 'kettlebell weight',
     alt: 'A person stands tall after driving the hips forward, with the kettlebell floating below shoulder height.',
     cues: [
       'Practise the kettlebell deadlift first. Use a light bell and clear space in front of and behind you.',
@@ -198,7 +198,7 @@ export const exercises = {
   },
   'kb-goblet-squat': {
     name: 'Kettlebell goblet squat', aliases: ['Hnébeygja með ketilbjöllu'], group: 'Squat', equipment: 'Kettlebell',
-    image: 'home-kb-squat.svg', requires: [['kettlebells']], dose: '6–10 reps', reps: [6, 8, 10], load: 'kettlebell weight',
+    image: 'home-kb-squat.jpg', requires: [['kettlebells']], dose: '6–10 reps', reps: [6, 8, 10], load: 'kettlebell weight',
     alt: 'A person squats with both feet flat while holding a kettlebell close to the chest.',
     cues: [
       'Grip one light kettlebell by the sides of the handle and hold it close to your chest.',
@@ -208,7 +208,7 @@ export const exercises = {
   },
   'kb-row': {
     name: 'One-arm kettlebell row', aliases: ['Ketilbjölluróður', 'Einhendis róður með ketilbjöllu'], group: 'Pull', equipment: 'Kettlebell',
-    image: 'home-kb-row.svg', requires: [['kettlebells']], dose: '6–8 reps per side', reps: [5, 6, 8], perSide: true, load: 'kettlebell weight',
+    image: 'home-kb-row.jpg', requires: [['kettlebells']], dose: '6–8 reps per side', reps: [5, 6, 8], perSide: true, load: 'kettlebell weight',
     alt: 'A person hinges forward in a staggered stance, supporting one forearm on the front thigh and rowing with the other arm.',
     cues: [
       'Stagger your feet, hinge at the hips and brace your free forearm on your front thigh.',
@@ -218,7 +218,7 @@ export const exercises = {
   },
   'kb-floor-press': {
     name: 'Kettlebell floor press', aliases: ['Gólfpressa með ketilbjöllu'], group: 'Push', equipment: 'Kettlebell',
-    image: 'home-kb-press.svg', requires: [['kettlebells']], dose: '5–8 reps per side', reps: [5, 6, 8], perSide: true, load: 'kettlebell weight',
+    image: 'home-kb-press.jpg', requires: [['kettlebells']], dose: '5–8 reps per side', reps: [5, 6, 8], perSide: true, load: 'kettlebell weight',
     alt: 'A person on their back presses one kettlebell above the shoulder with feet planted.',
     cues: [
       'Lie on your back with feet flat. Use both hands to guide one light bell into position beside your chest.',
