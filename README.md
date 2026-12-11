@@ -6,7 +6,7 @@ Select **Continue as guest** on the homepage to use the planner, guides, timer a
 
 Choose Balanced, Cardio, Strength, Home, or a two-round CrossFit-style circuit, then choose a duration and effort. Open **Equipment** in **Session setup**, check what is free, and select **Save equipment**. Then select **Shuffle workout**. Every session has a warm-up and cool-down. The app uses available equipment and adds bodyweight alternatives when needed. Select an exercise for a larger illustration and form cues. The workout timer and your choices are saved in the browser.
 
-**Home** starts with a bodyweight full-body workout and easy cardio. You can add dumbbells, kettlebells, a mat, an ab wheel or a jump rope in Equipment. Home equipment is saved separately from gym equipment. Machines never appear in a Home shuffle or swap.
+**Home** starts with a bodyweight full-body workout and easy cardio. In **Equipment**, you can add dumbbells, kettlebells, a mat, an ab wheel, a jump rope, a bike trainer or a rowing machine. Choose **Trainer bike** or **Rowing machine**, then **Save equipment** to make them available for shuffles and swaps in warm-up, cardio and cool-down. Other gym machines are excluded. Home equipment is saved separately from gym equipment.
 
 Open an exercise and use **Exercise targets** to set its intensity. The target changes the reps, carry time, intervals, or pace for that movement. For loaded exercises, enter your own weight in kg if you want it shown in the plan. These targets stay on this device and can be edited during a workout. Warm-ups and cool-downs keep their easy pace.
 

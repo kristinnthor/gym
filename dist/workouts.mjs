@@ -20,7 +20,7 @@ export const gymEquipment = {
 
 export const defaultEquipment = ['dumbbells', 'kettlebells', 'trx', 'bench', 'mat', 'bike', 'treadmill', 'rower', 'skierg'];
 export const allEquipment = Object.keys(gymEquipment);
-export const homeEquipment = ['dumbbells', 'kettlebells', 'mat', 'ab-wheel', 'rope'];
+export const homeEquipment = ['dumbbells', 'kettlebells', 'mat', 'ab-wheel', 'rope', 'bike', 'rower'];
 export const intensityOptions = { easy: 'Easy', moderate: 'Moderate', challenging: 'Challenging' };
 
 export const exercises = {
@@ -311,13 +311,13 @@ const options = {
   cardio: { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope'], fallback: 'easy-march' },
   'circuit-cardio': { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope', 'partner-band-run'], fallback: 'easy-march' },
   cooldown: { moves: ['bike', 'treadmill'], fallback: 'easy-march' },
-  'home-easy': { moves: ['easy-march'] },
+  'home-easy': { moves: ['easy-march', 'bike', 'rower'] },
   'home-squat': { moves: ['bodyweight-squat', 'goblet-squat'] },
   'home-hinge': { moves: ['glute-bridge', 'kettlebell-deadlift'] },
   'home-pull': { moves: ['prone-w'] },
   'home-push': { moves: ['wall-pushup', 'floor-press'] },
   'home-core': { moves: ['dead-bug', 'plank', 'suitcase-carry', 'farmers-carry', 'ab-wheel-rollout'] },
-  'home-cardio': { moves: ['easy-march', 'jump-rope'] },
+  'home-cardio': { moves: ['easy-march', 'jump-rope', 'bike', 'rower'] },
 };
 
 const warmup = { id: 'warmup', name: 'Warm-up', keys: ['warmup'] };
@@ -342,7 +342,7 @@ export const sessionTypes = {
   },
   home: {
     label: 'Home',
-    hint: 'Full-body strength and cardio with no machines. Start with floor and wall space, or add small gear in Equipment.',
+    hint: 'Full-body strength and cardio. No gear required; select any home equipment you want to use.',
     sections: [
       { ...warmup, keys: ['home-easy'] },
       { ...strength, keys: ['home-squat', 'home-hinge', 'home-pull', 'home-push', 'home-core'] },

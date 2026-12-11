@@ -2,8 +2,8 @@ import {
   allEquipment, bandRunLane, buildWorkout, canSetLoad, canSwap, defaultEquipment, describeBlock,
   exercises, fitMovesToEquipment, gymEquipment, homeEquipment, initialMoves, intensityOptions,
   sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=12';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=12';
+} from './workouts.mjs?v=13';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=13';
 
 const $ = selector => document.querySelector(selector);
 const guest = location.pathname === '/guest';
@@ -551,7 +551,7 @@ $('#edit-equipment').addEventListener('click', () => {
   const home = state.type === 'home';
   $('#equipment-title').textContent = home ? 'Home equipment' : 'What’s free?';
   $('#equipment-help').textContent = home
-    ? 'Small gear is optional. Leave everything unchecked for a bodyweight workout.'
+    ? 'Equipment is optional. Select the gear you want to use, or leave everything unchecked for a bodyweight workout.'
     : 'Check what you can use today. For band runs, check that a partner and a clear lane are available, too.';
   equipmentOptions.innerHTML = (home ? homeEquipment : allEquipment).map(id => `
     <label class="equipment-choice"><input type="checkbox" value="${id}"> <span>${gymEquipment[id]}</span></label>`).join('');
@@ -768,7 +768,7 @@ refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v12' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v13' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';

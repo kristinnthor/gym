@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { allEquipment, buildWorkout, canSwap, exercises, fitMovesToEquipment, homeEquipment, initialMoves, sessionTypes, shuffleMoves, swapMove, validMoves } from '../dist/workouts.mjs';
 
 const bodyweight = new Set(['bodyweight-squat', 'glute-bridge', 'prone-w', 'wall-pushup', 'dead-bug', 'plank', 'easy-march']);
-const smallGear = new Set(['goblet-squat', 'kettlebell-deadlift', 'floor-press', 'suitcase-carry', 'farmers-carry', 'ab-wheel-rollout', 'jump-rope']);
+const optionalGear = new Set(['goblet-squat', 'kettlebell-deadlift', 'floor-press', 'suitcase-carry', 'farmers-carry', 'ab-wheel-rollout', 'jump-rope', 'bike', 'rower']);
 
 test('Home works without gear and can swap between dead bug and plank', () => {
   assert.equal(sessionTypes.home.label, 'Home');
@@ -25,7 +25,7 @@ test('every combination of Home gear keeps shuffles and swaps home-friendly', ()
     function check(ids) {
       assert.ok(validMoves(ids, 'home'));
       for (const id of ids) {
-        assert.ok(bodyweight.has(id) || smallGear.has(id), id);
+        assert.ok(bodyweight.has(id) || optionalGear.has(id), id);
         assert.ok(!exercises[id].requires || exercises[id].requires.some(group => group.every(gear => available.includes(gear))), id);
         seen.add(id);
       }
@@ -39,7 +39,22 @@ test('every combination of Home gear keeps shuffles and swaps home-friendly', ()
       previous = ids;
     }
   }
-  assert.deepEqual(seen, new Set([...bodyweight, ...smallGear]));
+  assert.deepEqual(seen, new Set([...bodyweight, ...optionalGear]));
+});
+
+test('each selected Home machine is individually swappable into all three cardio phases', () => {
+  const initial = initialMoves('home');
+  const blocks = buildWorkout(initial, 40, 'easy', [], 'home');
+  for (const phase of ['warmup', 'cardio', 'cooldown']) {
+    const { slot } = blocks.find(block => block.section === phase);
+    for (const gear of ['bike', 'rower']) {
+      assert.equal(canSwap(initial[slot], slot, [gear], 'home'), true);
+      const withGear = swapMove(initial, slot, [gear], 'home', () => 0);
+      assert.equal(withGear[slot], gear);
+      assert.equal(swapMove(withGear, slot, [gear], 'home', () => 0)[slot], 'easy-march');
+      assert.equal(fitMovesToEquipment(withGear, [], 'home')[slot], 'easy-march');
+    }
+  }
 });
 
 test('removing gear restores bodyweight choices and all session totals stay correct', () => {
