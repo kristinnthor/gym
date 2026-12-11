@@ -2,8 +2,8 @@ import {
   allEquipment, bandRunLane, buildWorkout, canSetLoad, canSwap, defaultEquipment, describeBlock,
   exercises, fitMovesToEquipment, gymEquipment, homeEquipment, initialMoves, intensityOptions,
   sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=13';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=13';
+} from './workouts.mjs?v=14';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=14';
 
 const $ = selector => document.querySelector(selector);
 const guest = location.pathname === '/guest';
@@ -106,8 +106,8 @@ function announce(message) {
 }
 
 function art(move, { decorative = false, large = false } = {}) {
-  const [sheet, x, y] = move.art;
-  return `<img class="art${large ? ' detail-art' : ''}" src="./assets/${sheet}-${x}-${y}.jpg" alt="${decorative ? '' : move.alt}" decoding="async">`;
+  const image = move.image || `${move.art.join('-')}.jpg`;
+  return `<img class="art${large ? ' detail-art' : ''}" src="./assets/${image}" alt="${decorative ? '' : move.alt}" decoding="async">`;
 }
 
 function moveLabel(move) {

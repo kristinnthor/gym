@@ -20,7 +20,7 @@ export const gymEquipment = {
 
 export const defaultEquipment = ['dumbbells', 'kettlebells', 'trx', 'bench', 'mat', 'bike', 'treadmill', 'rower', 'skierg'];
 export const allEquipment = Object.keys(gymEquipment);
-export const homeEquipment = ['dumbbells', 'kettlebells', 'mat', 'ab-wheel', 'rope', 'bike', 'rower'];
+export const homeEquipment = ['dumbbells', 'kettlebells', 'trx', 'mat', 'ab-wheel', 'rope', 'bike', 'rower'];
 export const intensityOptions = { easy: 'Easy', moderate: 'Moderate', challenging: 'Challenging' };
 
 export const exercises = {
@@ -47,7 +47,7 @@ export const exercises = {
     ],
   },
   'kettlebell-deadlift': {
-    name: 'Kettlebell deadlift', group: 'Hinge', equipment: 'Kettlebell', art: ['strength', 1, 0],
+    name: 'Kettlebell deadlift', aliases: ['Réttstöðulyfta með ketilbjöllu'], group: 'Hinge', equipment: 'Kettlebell', art: ['strength', 1, 0],
     requires: [['kettlebells']],
     alt: 'The lifter hinges at the hips to grip a kettlebell between their feet.',
     dose: '8–10 reps', reps: [6, 8, 10], load: 'total kettlebell weight',
@@ -69,7 +69,7 @@ export const exercises = {
     ],
   },
   'trx-row': {
-    name: 'TRX row', group: 'Pull', equipment: 'Suspension straps', art: ['strength', 0, 1],
+    name: 'TRX row', aliases: ['TRX róður'], group: 'Pull', equipment: 'Suspension straps', art: ['strength', 0, 1],
     requires: [['trx']],
     alt: 'The lifter leans back in a straight line with elbows bending to row on suspension straps.',
     dose: '8–10 reps', reps: [6, 8, 10],
@@ -113,7 +113,7 @@ export const exercises = {
     ],
   },
   'suitcase-carry': {
-    name: 'Suitcase carry', group: 'Core', equipment: 'Dumbbell or kettlebell', art: ['bodyweight', 0, 1],
+    name: 'Suitcase carry', aliases: ['Burður í annarri hendi'], group: 'Core', equipment: 'Dumbbell or kettlebell', art: ['bodyweight', 0, 1],
     requires: [['dumbbells'], ['kettlebells']],
     alt: 'The lifter stands tall and holds a single dumbbell down by one side.',
     dose: '20–30 sec per side', seconds: [15, 20, 30], perSide: true, load: 'per weight',
@@ -124,7 +124,7 @@ export const exercises = {
     ],
   },
   'dead-bug': {
-    name: 'Dead bug', group: 'Core', equipment: 'Floor space', art: ['bodyweight', 1, 1],
+    name: 'Dead bug', aliases: ['Dauð bjalla', 'Magaæfing'], group: 'Core', equipment: 'Floor space', art: ['bodyweight', 1, 1],
     optionalMat: true,
     alt: 'From a back-lying position, the lifter reaches one arm and the opposite leg away.',
     dose: '5–8 reps per side', reps: [4, 6, 8], perSide: true,
@@ -143,6 +143,87 @@ export const exercises = {
       'Set your elbows under your shoulders with both forearms on the floor. Step back onto your toes.',
       'Brace gently and keep your shoulders, hips and heels in one line. Breathe steadily through the hold.',
       'Use a shorter hold or lower your knees to the floor if your hips start to sag.',
+    ],
+  },
+  'floor-pushup': {
+    name: 'Push-up', aliases: ['Armbeygjur', 'Armbegjur'], group: 'Push', equipment: 'Floor space',
+    image: 'home-pushup.svg', alt: 'A person lowers their chest toward the floor with hips and shoulders in line.',
+    dose: '5–8 reps', reps: [4, 6, 8],
+    cues: [
+      'Put your hands slightly wider than your shoulders. Keep your body long from shoulders to heels.',
+      'Lower your chest with your elbows angled slightly back, then breathe out as you press up.',
+      'Use your knees or swap to wall push-ups if you cannot keep your trunk steady.',
+    ],
+  },
+  crunch: {
+    name: 'Abdominal crunch', aliases: ['Magaæfing', 'Magakreppa'], group: 'Core', equipment: 'Floor space',
+    image: 'home-crunch.svg', alt: 'A person with bent knees lifts only their head and shoulders from the floor.',
+    optionalMat: true, dose: '6–10 reps', reps: [6, 8, 10],
+    cues: [
+      'Lie on your back with knees bent and feet flat. Rest your hands on your thighs.',
+      'Breathe out and lift your head and shoulder blades a little. Keep space under your chin and do not pull on your neck.',
+      'Lower gently between reps. Keep the movement small rather than sitting all the way up.',
+    ],
+  },
+  'plank-sequence': {
+    name: 'Three-way plank', aliases: ['Hliðarbrú og planki', 'Hliðar brú', 'Hliðarplanki', 'Side plank'], group: 'Core',
+    equipment: 'Floor space', optionalMat: true, image: 'home-planks.svg',
+    alt: 'Three panels show a right side plank, a left side plank, and a front forearm plank in sequence.',
+    seconds: [10, 15, 20], positions: ['right side', 'left side', 'front'],
+    cues: [
+      'Start on your right forearm with your elbow directly under your shoulder. Raise your hips, keeping shoulders and hips stacked.',
+      'Lower to the floor, then repeat on your left. For either side, keep your knees bent and on the floor if that helps.',
+      'Finish with a front plank on both forearms. Breathe steadily, reset between positions as needed, and rest after all three.',
+    ],
+  },
+  'trx-curl': {
+    name: 'TRX biceps curl', aliases: ['TRX tvíhöfðakreppa', 'TRX bicep'], group: 'Arms', equipment: 'Suspension straps',
+    image: 'home-trx-curl.svg', requires: [['trx']], dose: '6–10 reps', reps: [6, 8, 10],
+    alt: 'Facing the anchor, a person leans back and bends their elbows to bring the strap handles toward their temples.',
+    cues: [
+      'Check and test a secure anchor before leaning back. Face it with palms up and keep your body in one line.',
+      'Hold your upper arms in place and bend your elbows to bring the handles toward your temples.',
+      'Straighten your arms slowly. Stand more upright if you need an easier angle.',
+    ],
+  },
+  'kb-swing': {
+    name: 'Two-hand kettlebell swing', aliases: ['Ketilbjöllusveiflur', 'Ketilbjöllu sveiflur'], group: 'Hinge', equipment: 'Kettlebell',
+    image: 'home-kb-swing.svg', requires: [['kettlebells']], dose: '5–8 reps', reps: [5, 6, 8], load: 'kettlebell weight',
+    alt: 'A person stands tall after driving the hips forward, with the kettlebell floating below shoulder height.',
+    cues: [
+      'Practise the kettlebell deadlift first. Use a light bell and clear space in front of and behind you.',
+      'Hinge at the hips to let the bell swing between your thighs. Drive through your feet and extend your hips to float it no higher than chest height.',
+      'Keep your arms relaxed and don’t pull the bell up with your shoulders. Hinge again as it returns; park the bell before your form slips.',
+    ],
+  },
+  'kb-goblet-squat': {
+    name: 'Kettlebell goblet squat', aliases: ['Hnébeygja með ketilbjöllu'], group: 'Squat', equipment: 'Kettlebell',
+    image: 'home-kb-squat.svg', requires: [['kettlebells']], dose: '6–10 reps', reps: [6, 8, 10], load: 'kettlebell weight',
+    alt: 'A person squats with both feet flat while holding a kettlebell close to the chest.',
+    cues: [
+      'Grip one light kettlebell by the sides of the handle and hold it close to your chest.',
+      'Lower between your hips as far as you can comfortably go. Keep your whole foot planted and knees tracking over your toes.',
+      'Press through your feet and breathe out as you stand.',
+    ],
+  },
+  'kb-row': {
+    name: 'One-arm kettlebell row', aliases: ['Ketilbjölluróður', 'Einhendis róður með ketilbjöllu'], group: 'Pull', equipment: 'Kettlebell',
+    image: 'home-kb-row.svg', requires: [['kettlebells']], dose: '6–8 reps per side', reps: [5, 6, 8], perSide: true, load: 'kettlebell weight',
+    alt: 'A person hinges forward in a staggered stance, supporting one forearm on the front thigh and rowing with the other arm.',
+    cues: [
+      'Stagger your feet, hinge at the hips and brace your free forearm on your front thigh.',
+      'Keep your torso still and draw your elbow toward your back pocket.',
+      'Lower the bell slowly. Do the same number on each side.',
+    ],
+  },
+  'kb-floor-press': {
+    name: 'Kettlebell floor press', aliases: ['Gólfpressa með ketilbjöllu'], group: 'Push', equipment: 'Kettlebell',
+    image: 'home-kb-press.svg', requires: [['kettlebells']], dose: '5–8 reps per side', reps: [5, 6, 8], perSide: true, load: 'kettlebell weight',
+    alt: 'A person on their back presses one kettlebell above the shoulder with feet planted.',
+    cues: [
+      'Lie on your back with feet flat. Use both hands to guide one light bell into position beside your chest.',
+      'Keep your wrist straight with the bell resting on the back of your forearm. Press with one arm, then lower until the upper arm gently touches the floor.',
+      'Use both hands to set the bell down before changing sides. Swap to wall push-ups if setting up the bell is awkward.',
     ],
   },
   bike: {
@@ -312,11 +393,11 @@ const options = {
   'circuit-cardio': { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope', 'partner-band-run'], fallback: 'easy-march' },
   cooldown: { moves: ['bike', 'treadmill'], fallback: 'easy-march' },
   'home-easy': { moves: ['easy-march', 'bike', 'rower'] },
-  'home-squat': { moves: ['bodyweight-squat', 'goblet-squat'] },
-  'home-hinge': { moves: ['glute-bridge', 'kettlebell-deadlift'] },
-  'home-pull': { moves: ['prone-w'] },
-  'home-push': { moves: ['wall-pushup', 'floor-press'] },
-  'home-core': { moves: ['dead-bug', 'plank', 'suitcase-carry', 'farmers-carry', 'ab-wheel-rollout'] },
+  'home-squat': { moves: ['bodyweight-squat', 'goblet-squat', 'kb-goblet-squat'] },
+  'home-hinge': { moves: ['glute-bridge', 'kettlebell-deadlift', 'kb-swing'] },
+  'home-pull': { moves: ['prone-w', 'trx-row', 'trx-curl', 'kb-row'] },
+  'home-push': { moves: ['wall-pushup', 'floor-press', 'floor-pushup', 'kb-floor-press'] },
+  'home-core': { moves: ['dead-bug', 'plank', 'crunch', 'plank-sequence', 'suitcase-carry', 'farmers-carry', 'ab-wheel-rollout'] },
   'home-cardio': { moves: ['easy-march', 'jump-rope', 'bike', 'rower'] },
 };
 
@@ -428,7 +509,11 @@ export function canSwap(id, index, available, type = 'balanced') {
 
 export function swapMove(ids, index, available = defaultEquipment, type = 'balanced', random = Math.random) {
   const choices = alternatives(ids[index], index, available, type);
-  return ids.map((id, slot) => slot === index && choices.length ? pick(choices, random) : id);
+  if (!choices.length) return [...ids];
+  // Cycle Home swaps so someone can reach a specific exercise without repeated random picks.
+  const ordered = type === 'home' ? choicesFor(slotOptions(type)[index], available) : null;
+  const next = ordered ? ordered[(ordered.indexOf(ids[index]) + 1) % ordered.length] : pick(choices, random);
+  return ids.map((id, slot) => slot === index ? next : id);
 }
 
 function equipmentLabel(id, available) {
@@ -457,6 +542,10 @@ export function describeBlock(move, section, effort, settings = {}, available) {
   }
   if (move.intervals) {
     return `2 × ${move.intervals[targetLevel]} sec · rest 45–60 sec between bouts`;
+  }
+  if (move.positions) {
+    const sets = effort === 'easy' ? '1–2 sets' : '2–3 sets';
+    return `${sets} · ${move.seconds[targetLevel]} sec each: ${move.positions.join(' → ')}`;
   }
   if (move.dose) {
     const unit = move.reps ? 'reps' : 'sec';
