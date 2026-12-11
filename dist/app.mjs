@@ -1,9 +1,9 @@
 import {
   allEquipment, bandRunLane, buildWorkout, canSetLoad, canSwap, defaultEquipment, describeBlock,
-  exercises, fitMovesToEquipment, gymEquipment, initialMoves, intensityOptions,
+  exercises, fitMovesToEquipment, gymEquipment, homeEquipment, initialMoves, intensityOptions,
   sessionTypes, shuffleMoves, swapMove, validMoves,
-} from './workouts.mjs?v=11';
-import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=11';
+} from './workouts.mjs?v=12';
+import { historySyncTag, readWorkouts, saveWorkout, syncWorkouts } from './history.mjs?v=12';
 
 const $ = selector => document.querySelector(selector);
 const guest = location.pathname === '/guest';
@@ -30,11 +30,15 @@ let pendingShuffle = null;
 
 const defaultState = {
   duration: 40, effort: 'easy', type: 'balanced', ids: initialMoves(), equipment: defaultEquipment,
-  moveSettings: {}, sessionMode: 'timer', session: null,
+  homeEquipment: [], moveSettings: {}, sessionMode: 'timer', session: null,
 };
 const state = restore();
 const starred = restoreStars();
 const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Atlantic/Reykjavik' });
+
+function selectedEquipment(plan) {
+  return plan.type === 'home' ? plan.homeEquipment : plan.equipment;
+}
 
 function restore() {
   try {
@@ -46,15 +50,18 @@ function restore() {
     saved.equipment = Array.isArray(saved.equipment)
       ? allEquipment.filter(id => saved.equipment.includes(id))
       : defaultEquipment;
+    saved.homeEquipment = Array.isArray(saved.homeEquipment)
+      ? homeEquipment.filter(id => saved.homeEquipment.includes(id))
+      : [];
     saved.moveSettings = Object.fromEntries(Object.entries(saved.moveSettings || {})
       .filter(([id, value]) => Object.hasOwn(exercises, id) && value && typeof value === 'object')
       .map(([id, value]) => [id, {
         intensity: Object.hasOwn(intensityOptions, value.intensity) ? value.intensity : '',
         weight: Number.isFinite(value.weight) && value.weight > 0 ? value.weight : null,
       }]));
-    saved.ids = fitMovesToEquipment(saved.ids, saved.equipment, saved.type);
+    saved.ids = fitMovesToEquipment(saved.ids, selectedEquipment(saved), saved.type);
     const session = saved.session;
-    const workout = buildWorkout(saved.ids, saved.duration, saved.effort, saved.equipment, saved.type);
+    const workout = buildWorkout(saved.ids, saved.duration, saved.effort, selectedEquipment(saved), saved.type);
     if (!session || !Number.isInteger(session.index) || session.index < 0 || session.index >= workout.length
       || !Number.isFinite(session.remaining) || session.remaining < 0
       || session.remaining > workout[session.index].minutes * 60_000
@@ -91,7 +98,7 @@ function persist() {
 }
 
 function currentWorkout() {
-  return buildWorkout(state.ids, state.duration, state.effort, state.equipment, state.type, state.moveSettings);
+  return buildWorkout(state.ids, state.duration, state.effort, selectedEquipment(state), state.type, state.moveSettings);
 }
 
 function announce(message) {
@@ -141,7 +148,7 @@ function renderWorkout() {
           ${art(move, { decorative: true })}
           <span class="move-copy"><strong class="move-title">${move.name}</strong><span class="move-meta">${blockLabel(item)}</span></span>
         </button>
-        <button class="swap-button" type="button" data-swap="${index}" aria-label="Swap ${move.name}" ${state.session || !canSwap(item.id, item.slot, state.equipment, state.type) ? 'disabled' : ''}><span aria-hidden="true">↻</span> Swap</button>
+        <button class="swap-button" type="button" data-swap="${index}" aria-label="Swap ${move.name}" ${state.session || !canSwap(item.id, item.slot, selectedEquipment(state), state.type) ? 'disabled' : ''}><span aria-hidden="true">↻</span> Swap</button>
       </div>`;
     }).join('');
     return `<section class="phase-group" aria-label="${name}"><div class="phase-heading"><h3>${name}</h3></div>${rows}</section>`;
@@ -158,7 +165,10 @@ function renderWorkout() {
   $('#resume-workout').hidden = !state.session;
   $('#active-workout-note').hidden = !state.session;
   $('#edit-equipment').disabled = Boolean(state.session);
-  $('#equipment-count').textContent = `${state.equipment.length} of ${allEquipment.length} free`;
+  const count = selectedEquipment(state).length;
+  $('#equipment-count').textContent = state.type === 'home'
+    ? (count ? `${count} selected` : 'No gear needed')
+    : `${count} of ${allEquipment.length} free`;
   $('#start-workout-text').textContent = state.session ? 'Resume workout' : 'Start workout';
 }
 
@@ -173,7 +183,7 @@ function exerciseTargets(move, id, item, step) {
   const settings = state.moveSettings[id] || {};
   const options = Object.entries(intensityOptions).map(([value, label]) =>
     `<option value="${value}" ${settings.intensity === value ? 'selected' : ''}>${label}</option>`).join('');
-  const load = canSetLoad(move, item ? state.equipment : undefined)
+  const load = canSetLoad(move, item ? selectedEquipment(state) : undefined)
     ? `<label><span>Weight (kg) <small>${move.load}</small></span>
         <input data-weight type="number" inputmode="decimal" min="0" step="any" value="${settings.weight || ''}" placeholder="Optional">
        </label>`
@@ -496,7 +506,7 @@ function requestEndWorkout(picks = null) {
 }
 
 $('#shuffle').addEventListener('click', () => {
-  const picks = shuffleMoves(state.ids, state.equipment, state.type);
+  const picks = shuffleMoves(state.ids, selectedEquipment(state), state.type);
   if (picks.every((id, index) => id === state.ids[index])) {
     const message = 'This equipment selection has one workout combination.';
     $('#plan-note').textContent = message;
@@ -512,7 +522,7 @@ $('#shuffle').addEventListener('click', () => {
 typeSelect.innerHTML = Object.entries(sessionTypes).map(([id, type]) => `<option value="${id}">${type.label}</option>`).join('');
 typeSelect.addEventListener('change', () => {
   state.type = typeSelect.value;
-  state.ids = shuffleMoves([], state.equipment, state.type);
+  state.ids = shuffleMoves([], selectedEquipment(state), state.type);
   updateWorkout(`${sessionTypes[state.type].label} workout ready. ${state.duration} minutes.`);
 });
 
@@ -528,30 +538,37 @@ $('#plan').addEventListener('click', event => {
   if (!button || state.session) return;
   const index = Number(button.dataset.swap);
   const { slot } = currentWorkout()[index];
-  state.ids = swapMove(state.ids, slot, state.equipment, state.type);
+  state.ids = swapMove(state.ids, slot, selectedEquipment(state), state.type);
   updateWorkout(`Swapped to ${exercises[state.ids[slot]].name}.`);
   const swap = document.querySelector(`[data-swap="${index}"]`);
   (swap.disabled ? document.querySelector(`[data-step="${index}"]`) : swap).focus({ preventScroll: true });
 });
 
-$('#equipment-options').innerHTML = allEquipment.map(id => `
-  <label class="equipment-choice"><input type="checkbox" value="${id}"> <span>${gymEquipment[id]}</span></label>`).join('');
-const equipmentInputs = $('#equipment-options').querySelectorAll('input');
+const equipmentOptions = $('#equipment-options');
+const equipmentInputs = () => [...equipmentOptions.querySelectorAll('input')];
 
 $('#edit-equipment').addEventListener('click', () => {
-  equipmentInputs.forEach(input => { input.checked = state.equipment.includes(input.value); });
+  const home = state.type === 'home';
+  $('#equipment-title').textContent = home ? 'Home equipment' : 'What’s free?';
+  $('#equipment-help').textContent = home
+    ? 'Small gear is optional. Leave everything unchecked for a bodyweight workout.'
+    : 'Check what you can use today. For band runs, check that a partner and a clear lane are available, too.';
+  equipmentOptions.innerHTML = (home ? homeEquipment : allEquipment).map(id => `
+    <label class="equipment-choice"><input type="checkbox" value="${id}"> <span>${gymEquipment[id]}</span></label>`).join('');
+  equipmentInputs().forEach(input => { input.checked = selectedEquipment(state).includes(input.value); });
   equipmentDialog.showModal();
   $('#equipment-title').focus({ preventScroll: true });
 });
 
-$('#select-all-equipment').addEventListener('click', () => equipmentInputs.forEach(input => {
+$('#select-all-equipment').addEventListener('click', () => equipmentInputs().forEach(input => {
   if (input.value !== bandRunLane) input.checked = true;
 }));
-$('#clear-equipment').addEventListener('click', () => equipmentInputs.forEach(input => { input.checked = false; }));
+$('#clear-equipment').addEventListener('click', () => equipmentInputs().forEach(input => { input.checked = false; }));
 $('#save-equipment').addEventListener('click', () => {
-  state.equipment = [...equipmentInputs].filter(input => input.checked).map(input => input.value);
-  state.ids = fitMovesToEquipment(state.ids, state.equipment, state.type);
-  updateWorkout(`Used ${state.equipment.length} available equipment choices to update your workout.`);
+  const equipment = equipmentInputs().filter(input => input.checked).map(input => input.value);
+  state[state.type === 'home' ? 'homeEquipment' : 'equipment'] = equipment;
+  state.ids = fitMovesToEquipment(state.ids, equipment, state.type);
+  updateWorkout(`Used ${equipment.length} available equipment choices to update your workout.`);
   equipmentDialog.close();
 });
 
@@ -751,7 +768,7 @@ refreshHistory();
 
 if ('serviceWorker' in navigator) {
   async function showOfflineReady() {
-    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v11' });
+    const appModule = await caches.match(new URL(import.meta.url), { cacheName: 'gym-shuffle-v12' });
     if (!appModule || !navigator.serviceWorker.controller) return;
     $('#offline-status').hidden = false;
     $('#footer-offline').textContent = 'Available offline';

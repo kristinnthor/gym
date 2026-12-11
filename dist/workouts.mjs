@@ -20,6 +20,7 @@ export const gymEquipment = {
 
 export const defaultEquipment = ['dumbbells', 'kettlebells', 'trx', 'bench', 'mat', 'bike', 'treadmill', 'rower', 'skierg'];
 export const allEquipment = Object.keys(gymEquipment);
+export const homeEquipment = ['dumbbells', 'kettlebells', 'mat', 'ab-wheel', 'rope'];
 export const intensityOptions = { easy: 'Easy', moderate: 'Moderate', challenging: 'Challenging' };
 
 export const exercises = {
@@ -310,6 +311,13 @@ const options = {
   cardio: { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope'], fallback: 'easy-march' },
   'circuit-cardio': { moves: ['treadmill', 'bike', 'rower', 'skierg', 'jump-rope', 'partner-band-run'], fallback: 'easy-march' },
   cooldown: { moves: ['bike', 'treadmill'], fallback: 'easy-march' },
+  'home-easy': { moves: ['easy-march'] },
+  'home-squat': { moves: ['bodyweight-squat', 'goblet-squat'] },
+  'home-hinge': { moves: ['glute-bridge', 'kettlebell-deadlift'] },
+  'home-pull': { moves: ['prone-w'] },
+  'home-push': { moves: ['wall-pushup', 'floor-press'] },
+  'home-core': { moves: ['dead-bug', 'plank', 'suitcase-carry', 'farmers-carry', 'ab-wheel-rollout'] },
+  'home-cardio': { moves: ['easy-march', 'jump-rope'] },
 };
 
 const warmup = { id: 'warmup', name: 'Warm-up', keys: ['warmup'] };
@@ -331,6 +339,16 @@ export const sessionTypes = {
     label: 'Strength',
     hint: 'Full-body lifts with more time to set up, rest, and practise form.',
     sections: [warmup, strength, cooldown],
+  },
+  home: {
+    label: 'Home',
+    hint: 'Full-body strength and cardio with no machines. Start with floor and wall space, or add small gear in Equipment.',
+    sections: [
+      { ...warmup, keys: ['home-easy'] },
+      { ...strength, keys: ['home-squat', 'home-hinge', 'home-pull', 'home-push', 'home-core'] },
+      { id: 'cardio', name: 'Cardio', keys: ['home-cardio'] },
+      { ...cooldown, keys: ['home-easy'] },
+    ],
   },
   circuit: {
     label: 'CrossFit-style circuit',
@@ -458,7 +476,7 @@ export function buildWorkout(ids, duration, effort, available = defaultEquipment
   let slotStart = 0;
   for (const section of sessionTypes[type].sections) {
     const { id, name, keys, rounds = 1 } = section;
-    const totalMinutes = id === 'warmup' || id === 'cooldown' || type === 'balanced'
+    const totalMinutes = id === 'warmup' || id === 'cooldown' || type === 'balanced' || type === 'home'
       ? timing[id]
       : mainMinutes;
     const blocks = keys.length * rounds;
